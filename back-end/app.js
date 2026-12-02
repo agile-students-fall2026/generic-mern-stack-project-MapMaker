@@ -5,6 +5,7 @@ import { searchMaps } from './mapCatalog.js'
 import addAuthRoutes from './auth.js'
 import addHomeRoutes from './home.js'
 import addChatRoutes from './chat.js'
+import addCountryRoutes from './countries.js'
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../front-end/dist')
 const styles = ['atlas', 'blush', 'forest', 'slate']
@@ -23,6 +24,7 @@ export function createApp() {
   addAuthRoutes(app)
   addHomeRoutes(app)
   addChatRoutes(app)
+  addCountryRoutes(app)
   app.get('/api/maps', (req, res) => res.json(maps))
 
   app.post('/api/maps', (req, res) => {

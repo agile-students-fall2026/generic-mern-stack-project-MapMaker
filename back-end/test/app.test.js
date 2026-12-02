@@ -154,6 +154,22 @@ describe('MapMaker Express API', () => {
     expect((await request('/api/map-image', 'POST', { pageId: 123 })).status).to.equal(404)
   })
 
+  it('only saves unique country identifiers supported by the map', async () => {
+    const created = await request('/api/maps', 'POST', {
+      name: 'Country selection', selectedCountries: ['CAN', 'KOS'],
+    })
+    expect(created.status).to.equal(201)
+    const path = '/api/maps/' + created.data.id
+    for (const selectedCountries of [['ZZZ'], ['CAN', 'CAN'], null, false]) {
+      expect((await request('/api/maps', 'POST', { name: 'Invalid map', selectedCountries })).status).to.equal(400)
+      expect((await request(path, 'PATCH', { selectedCountries })).status).to.equal(400)
+      expect((await request(path, 'POST', { selectedCountries })).status).to.equal(400)
+    }
+    expect((await request(path)).data.selectedCountries).to.deep.equal(['CAN', 'KOS'])
+    expect((await request(path, 'POST', { selectedCountries: [] })).status).to.equal(200)
+    expect((await request(path)).data.selectedCountries).to.deep.equal([])
+  })
+
   it('returns editable sample maps without contacting external services', async () => {
     const all = await request('/api/search', 'POST', { query: '' })
     expect(all.data.results).to.have.length(6)

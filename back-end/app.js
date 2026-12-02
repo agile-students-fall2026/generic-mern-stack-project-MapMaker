@@ -1,4 +1,5 @@
 import express from 'express'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { searchMaps } from './mapCatalog.js'
@@ -9,8 +10,11 @@ import addChatRoutes from './chat.js'
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../front-end/dist')
 const styles = ['atlas', 'blush', 'forest', 'slate']
 const imageStyles = ['original', 'black-white', 'warm']
-const validCountries = (countries) => Array.isArray(countries)
-  && countries.every((id) => typeof id === 'string' && /^[A-Z]{3}$/.test(id))
+const countries = JSON.parse(readFileSync(new URL('../front-end/src/map-editor/countries-110m.json', import.meta.url), 'utf8'))
+const countryIds = new Set(countries.features.map((country) => country.id))
+const validCountries = (selected) => Array.isArray(selected)
+  && selected.every((id) => countryIds.has(id))
+  && new Set(selected).size === selected.length
 
 export function createApp() {
   const app = express()
@@ -28,7 +32,7 @@ export function createApp() {
   app.post('/api/maps', (req, res) => {
     const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 80) : ''
     if (!name) return res.status(400).json({ error: 'Enter a map name.' })
-    const selected = req.body?.selectedCountries || []
+    const { selectedCountries: selected = [] } = req.body || {}
     if (!validCountries(selected)) {
       return res.status(400).json({ error: 'Invalid country selection.' })
     }

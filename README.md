@@ -37,6 +37,7 @@ Use Node.js 20.19+ or 22.12+ (or newer). Run these commands in two terminals:
 ```sh
 cd back-end
 npm install
+node -e "require('fs').writeFileSync('.env', 'JWT_SECRET=' + require('crypto').randomBytes(32).toString('hex') + '\\n', { flag: 'wx', mode: 0o600 })"
 npm start
 ```
 
@@ -50,7 +51,11 @@ npm run dev
 
 Open the address shown by Vite (normally `http://localhost:5173`). Vite forwards `/api` requests to Express on port 3001. You can also run `npm run build` in `front-end` and open `http://localhost:3001` to view the production build served by Express.
 
-Registration and login use Express routes `/api/register` and `/api/login`. Maps, sample map searches, and chat also use `/api` routes. The Sprint 2 server stores users and maps in memory, so they disappear on restart. Passwords are hashed, but there are no login sessions or database yet. Chat returns a mock response.
+Registration and login use Express routes `/api/register` and `/api/login`. They issue a signed JWT in an HTTP-only cookie that expires after one hour. All other application API routes require a valid session, and users can only access their own maps. Signing out or resetting a password invalidates all existing tokens for that account.
+
+The secret-generation command creates a private `back-end/.env` file. Run it only once (it refuses to overwrite an existing file). For an existing `.env`, add a random `JWT_SECRET` instead. Never commit the secret. Set `NODE_ENV=production` when deploying over HTTPS so session cookies are Secure.
+
+Users and maps are still stored in memory and disappear on restart, pending MongoDB integration. Chat returns a mock response.
 
 Sharing only saves collaborator email addresses in the mock map data; it does not grant another account access yet.
 

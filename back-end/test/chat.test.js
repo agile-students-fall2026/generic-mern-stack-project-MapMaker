@@ -1,15 +1,17 @@
 import { expect } from 'chai'
 import { createApp } from '../app.js'
+import { registerUser } from './testSession.js'
 
 describe('AI Chat', () => {
   let server
   let url
+  let cookie
 
-  before((done) => {
-    server = createApp().listen(0, () => {
-      url = `http://127.0.0.1:${server.address().port}`
-      done()
-    })
+  before(async () => {
+    server = createApp().listen(0, '127.0.0.1')
+    await new Promise(resolve => server.once('listening', resolve))
+    url = `http://127.0.0.1:${server.address().port}`
+    cookie = await registerUser(url)
   })
 
   after((done) => {
@@ -17,7 +19,7 @@ describe('AI Chat', () => {
   })
 
   async function get(path) {
-    const response = await fetch(url + path)
+    const response = await fetch(url + path, { headers: { Cookie: cookie } })
 
     return {
       status: response.status,
@@ -28,7 +30,7 @@ describe('AI Chat', () => {
   async function post(path, data) {
     const response = await fetch(url + path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
       body: JSON.stringify(data)
     })
 

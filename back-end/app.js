@@ -1,5 +1,6 @@
 import express from 'express'
 import { readFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { searchMaps } from './mapCatalog.js'
@@ -16,7 +17,7 @@ const validCountries = (selected) => Array.isArray(selected)
   && selected.every((id) => countryIds.has(id))
   && new Set(selected).size === selected.length
 
-export function createApp() {
+export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
   const app = express()
   const maps = []
   let nextId = 1
@@ -24,10 +25,12 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }))
 
   app.get('/api/health', (req, res) => res.json({ ok: true, message: 'MapMaker backend is running' }))
-  addAuthRoutes(app)
+  const requireAuth = addAuthRoutes(app, jwtSecret)
+  app.use('/api', requireAuth)
   addHomeRoutes(app)
   addChatRoutes(app)
-  app.get('/api/maps', (req, res) => res.json(maps))
+  const findMap = (req) => maps.find((map) => map.id === req.params.id && map.ownerId === req.user.id)
+  app.get('/api/maps', (req, res) => res.json(maps.filter((map) => map.ownerId === req.user.id)))
 
   app.post('/api/maps', (req, res) => {
     const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 80) : ''
@@ -39,17 +42,17 @@ export function createApp() {
     const styleId = styles.includes(req.body?.styleId) ? req.body.styleId : 'atlas'
     const number = nextId++
     const map = { number, id: String(number), name, title: name,
-      asset: null, selectedCountries: selected, styleId }
+      ownerId: req.user.id, asset: null, selectedCountries: selected, styleId }
     maps.unshift(map)
     res.status(201).json(map)
   })
   app.get('/api/maps/:id', (req, res) => {
-    const map = maps.find((item) => item.id === req.params.id)
+    const map = findMap(req)
     return map ? res.json(map) : res.status(404).json({ error: 'Map not found.' })
   })
 
   app.get('/api/maps/:id/sources', (req, res) => {
-    const map = maps.find((item) => item.id === req.params.id)
+    const map = findMap(req)
     if (!map) return res.status(404).json({ error: 'Map not found.' })
     if (map.asset) return res.json({
       title: map.asset.title, provider: map.asset.provider, creator: map.asset.author,
@@ -63,7 +66,7 @@ export function createApp() {
   })
 
   app.post('/api/maps/:id/duplicate', (req, res) => {
-    const original = maps.find((item) => item.id === req.params.id)
+    const original = findMap(req)
     if (!original) return res.status(404).json({ error: 'Map not found.' })
     const number = nextId++
     const name = original.name + ' (copy)'
@@ -73,14 +76,14 @@ export function createApp() {
   })
 
   app.delete('/api/maps/:id', (req, res) => {
-    const index = maps.findIndex((map) => map.id === req.params.id)
+    const index = maps.indexOf(findMap(req))
     if (index === -1) return res.status(404).json({ error: 'Map not found.' })
     maps.splice(index, 1)
     res.sendStatus(204)
   })
 
   function updateMap(req, res) {
-    const map = maps.find((item) => item.id === req.params.id)
+    const map = findMap(req)
     if (!map) return res.status(404).json({ error: 'Map not found.' })
     const changes = req.body || {}
     const title = changes.title ?? changes.name
@@ -115,7 +118,7 @@ export function createApp() {
   app.post('/api/maps/:id', updateMap)
 
   app.post('/api/maps/:id/share', (req, res) => {
-    const map = maps.find((item) => item.id === req.params.id)
+    const map = findMap(req)
     if (!map) return res.status(404).json({ error: 'Map not found.' })
     const email = String(req.body?.email || '').trim().toLowerCase()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email.' })

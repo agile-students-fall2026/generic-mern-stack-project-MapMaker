@@ -6,7 +6,6 @@ const examples = [
 ]
 
 const menu = {
-  user: 'Guest',
   links: [
     { label: 'New Map', path: '/home' },
     { label: 'My Maps', path: '/MyMaps' },
@@ -16,5 +15,5 @@ const menu = {
 
 export default function addHomeRoutes(app) {
   app.get('/api/examples', (req, res) => res.json(examples))
-  app.get('/api/menu', (req, res) => res.json(menu))
+  app.get('/api/menu', (req, res) => res.json({ ...menu, user: req.user.username }))
 }

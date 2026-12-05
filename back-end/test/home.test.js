@@ -1,15 +1,17 @@
 import { expect } from 'chai'
 import { createApp } from '../app.js'
+import { registerUser } from './testSession.js'
 
 describe('Home Page and Menu', () => {
   let server
   let url
+  let cookie
 
-  before((done) => {
-    server = createApp().listen(0, () => {
-      url = `http://127.0.0.1:${server.address().port}`
-      done()
-    })
+  before(async () => {
+    server = createApp().listen(0, '127.0.0.1')
+    await new Promise(resolve => server.once('listening', resolve))
+    url = `http://127.0.0.1:${server.address().port}`
+    cookie = await registerUser(url)
   })
 
   after((done) => {
@@ -17,7 +19,7 @@ describe('Home Page and Menu', () => {
   })
 
   async function get(path) {
-    const response = await fetch(url + path)
+    const response = await fetch(url + path, { headers: { Cookie: cookie } })
 
     return {
       status: response.status,
@@ -48,7 +50,7 @@ describe('Home Page and Menu', () => {
     for (const example of examples) {
       const response = await fetch(url + '/api/search', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Cookie: cookie },
         body: JSON.stringify({ query: example })
       })
       const data = await response.json()
@@ -61,7 +63,7 @@ describe('Home Page and Menu', () => {
     const response = await get('/api/menu')
 
     expect(response.status).to.equal(200)
-    expect(response.data.user).to.equal('Guest')
+    expect(response.data.user).to.equal('Demo User')
   })
 
   it('returns the menu links', async () => {

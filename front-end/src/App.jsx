@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import './App.css'
 import MyMaps from './MyMaps'
 import MapEditor from './Map-Editor'
@@ -14,7 +14,7 @@ import { StylePage, EditTextPage, SourcesPage } from './map-editor/EditorScreens
 import { ForgotPassword, ResetPassword } from './PasswordReset'
 
 
-function AuthPage({ isRegister }) {
+function AuthPage({ isRegister, onLogin }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
@@ -22,10 +22,11 @@ function AuthPage({ isRegister }) {
     event.preventDefault()
     setError('')
     try {
-      await api('/auth/' + (isRegister ? 'register' : 'login'), {
+      const user = await api('/auth/' + (isRegister ? 'register' : 'login'), {
         method: 'POST', body: Object.fromEntries(new FormData(event.currentTarget)),
       })
-      navigate('/home')
+      onLogin(user)
+      navigate('/home', { replace: true })
     } catch (err) { setError(err.message) }
   }
 
@@ -93,19 +94,16 @@ function AuthPage({ isRegister }) {
 }
 
 
-function MapRoutes({ maps, createMap, chooseMap, renameMap, deleteMap,duplicateMap,shareMap, mapError }) {
+function MapRoutes({ maps, createMap, chooseMap, renameMap, deleteMap,duplicateMap,shareMap, mapError, onLogout }) {
   const location = useLocation()
   const backgroundLocation = location.state?.backgroundLocation
 
   return (
     <>
       <Routes location={backgroundLocation || location}>
-        <Route path="/" element={<AuthPage isRegister={false} />} />
-        <Route path="/login" element={<AuthPage isRegister={false} />} />
-        <Route path="/register" element={<AuthPage isRegister={true} />} />
         <Route path="/home" element={<Home onCreateMap={createMap} />} />
         <Route path="/search" element={<MapSearch onChooseMap={chooseMap} onCreateMap={createMap} />} />
-        <Route path="/menu" element={<Menu />} />
+        <Route path="/menu" element={<Menu onLogout={onLogout} />} />
         <Route path="/MyMaps" element={<MyMaps maps={maps} onCreateMap={createMap} onDeleteMap={deleteMap} onDuplicateMap={duplicateMap} onshareMap={shareMap} mapError={mapError} />} />
         <Route path="/chat" element={<AiChat />} />
         <Route path="/Map-Editor" element={<MapEditor onRenameMap={renameMap} />} />
@@ -115,23 +113,28 @@ function MapRoutes({ maps, createMap, chooseMap, renameMap, deleteMap,duplicateM
         <Route path="/sources" element={<SourcesPage />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
 
       {backgroundLocation && (
         <Routes>
-          <Route path="/menu" element={<Menu />} />
+          <Route path="/menu" element={<Menu onLogout={onLogout} />} />
         </Routes>
       )}
     </>
   )
 }
 
-function App() {
+function SignedInApp({ onLogout }) {
   const [maps, setMaps] = useState([])
   const [mapError, setMapError] = useState('')
 
   useEffect(() => {
-    api('/maps').then(setMaps).catch((err) => setMapError(err.message))
+    const controller = new AbortController()
+    api('/maps', { signal: controller.signal }).then(setMaps).catch((err) => {
+      if (!controller.signal.aborted) setMapError(err.message)
+    })
+    return () => controller.abort()
   }, [])
 
   async function createMap(name) {
@@ -170,7 +173,6 @@ function App() {
 
   return (
     <EditorProvider>
-      <Router>
         <MapRoutes
           maps={maps}
           createMap={createMap}
@@ -180,9 +182,43 @@ function App() {
           duplicateMap={duplicateMap}
           shareMap={shareMap}
           mapError={mapError}
+          onLogout={onLogout}
         />
-      </Router>
     </EditorProvider>
+  )
+}
+
+function App() {
+  const [user, setUser] = useState(undefined)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const expireSession = () => setUser(null)
+    window.addEventListener('session-expired', expireSession)
+    api('/auth/me', { signal: controller.signal }).then(setUser).catch(() => {
+      if (!controller.signal.aborted) setUser(null)
+    })
+    return () => {
+      controller.abort()
+      window.removeEventListener('session-expired', expireSession)
+    }
+  }, [])
+
+  if (user === undefined) return <p>Loading...</p>
+
+  return (
+    <Router>
+      {user ? <SignedInApp key={user.id} onLogout={() => setUser(null)} /> : (
+        <Routes>
+          <Route path="/" element={<AuthPage isRegister={false} onLogin={setUser} />} />
+          <Route path="/login" element={<AuthPage isRegister={false} onLogin={setUser} />} />
+          <Route path="/register" element={<AuthPage isRegister={true} onLogin={setUser} />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      )}
+    </Router>
   )
 }
 

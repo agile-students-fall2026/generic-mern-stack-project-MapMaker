@@ -7,6 +7,7 @@ import { searchMaps } from './mapCatalog.js'
 import addAuthRoutes from './auth.js'
 import addHomeRoutes from './home.js'
 import addChatRoutes from './chat.js'
+import addCountryRoutes from './countries.js'
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../front-end/dist')
 const styles = ['atlas', 'blush', 'forest', 'slate']
@@ -29,6 +30,7 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
   app.use('/api', requireAuth)
   addHomeRoutes(app)
   addChatRoutes(app)
+  addCountryRoutes(app)
   const findMap = (req) => maps.find((map) => map.id === req.params.id && map.ownerId === req.user.id)
   app.get('/api/maps', (req, res) => res.json(maps.filter((map) => map.ownerId === req.user.id)))
 

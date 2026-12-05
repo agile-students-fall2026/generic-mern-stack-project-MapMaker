@@ -26,7 +26,8 @@ describe('Password Reset', () => {
 
     return {
       status: response.status,
-      data: await response.json()
+      data: await response.json(),
+      cookie: response.headers.get('set-cookie')?.split(';')[0]
     }
   }
 
@@ -117,6 +118,10 @@ describe('Password Reset', () => {
 
     expect(reset.status).to.equal(200)
     expect(reset.data.message).to.equal('Password successfully updated.')
+    const oldSession = await fetch(url + '/api/auth/me', {
+      headers: { Cookie: registered.cookie }
+    })
+    expect(oldSession.status).to.equal(401)
 
     const oldLogin = await post('/api/login', {
       email,
@@ -130,6 +135,10 @@ describe('Password Reset', () => {
 
     expect(oldLogin.status).to.equal(401)
     expect(newLogin.status).to.equal(200)
+    const newSession = await fetch(url + '/api/auth/me', {
+      headers: { Cookie: newLogin.cookie }
+    })
+    expect(newSession.status).to.equal(200)
   })
 
   it('prevents reuse of a password reset token', async () => {

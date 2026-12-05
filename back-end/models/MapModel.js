@@ -21,4 +21,4 @@ const mapSchema = new mongoose.Schema({
   timestamps: true
 })
 
-export default mongoose.model('Map', userSchema)
+export default mongoose.model('Map', mapSchema)

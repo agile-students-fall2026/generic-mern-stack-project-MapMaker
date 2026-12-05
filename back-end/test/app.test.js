@@ -1,13 +1,15 @@
 import { expect } from 'chai'
 import { createApp } from '../app.js'
+import { registerUser } from './testSession.js'
 
 describe('MapMaker Express API', () => {
-  let server, base, mapId
+  let server, base, mapId, cookie
 
   before(async () => {
     server = createApp().listen(0, '127.0.0.1')
     await new Promise((resolve) => server.once('listening', resolve))
     base = `http://127.0.0.1:${server.address().port}`
+    cookie = await registerUser(base)
   })
 
   after(async () => {
@@ -16,7 +18,7 @@ describe('MapMaker Express API', () => {
 
   async function request(path, method = 'GET', body) {
     const response = await fetch(base + path, {
-      method, headers: { 'Content-Type': 'application/json' },
+      method, headers: { 'Content-Type': 'application/json', Cookie: cookie },
       body: body && JSON.stringify(body),
     })
     return { status: response.status, data: response.status === 204 ? null : await response.json() }

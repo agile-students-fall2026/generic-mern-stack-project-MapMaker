@@ -8,6 +8,7 @@ import addAuthRoutes from './auth.js'
 import addHomeRoutes from './home.js'
 import addChatRoutes from './chat.js'
 import addCountryRoutes from './countries.js'
+import Map from './models/MapModel.js'
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../front-end/dist')
 const styles = ['atlas', 'blush', 'forest', 'slate']
@@ -20,7 +21,6 @@ const validCountries = (selected) => Array.isArray(selected)
 
 export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
   const app = express()
-  const maps = []
   let nextId = 1
 
   app.use(express.json({ limit: '100kb' }))
@@ -31,10 +31,10 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
   addHomeRoutes(app)
   addChatRoutes(app)
   addCountryRoutes(app)
-  const findMap = (req) => maps.find((map) => map.id === req.params.id && map.ownerId === req.user.id)
-  app.get('/api/maps', (req, res) => res.json(maps.filter((map) => map.ownerId === req.user.id)))
+  const findMap = (req) => Map.findOne({ id: req.params.id, ownerId: req.user.id })
+  app.get('/api/maps', async (req, res) => res.json(await Map.find({ ownerId: req.user.id })))
 
-  app.post('/api/maps', (req, res) => {
+  app.post('/api/maps', async (req, res) => {
     const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 80) : ''
     if (!name) return res.status(400).json({ error: 'Enter a map name.' })
     const { selectedCountries: selected = [] } = req.body || {}
@@ -43,18 +43,18 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
     }
     const styleId = styles.includes(req.body?.styleId) ? req.body.styleId : 'atlas'
     const number = nextId++
-    const map = { number, id: String(number), name, title: name,
-      ownerId: req.user.id, asset: null, selectedCountries: selected, styleId }
-    maps.unshift(map)
+    const map = await Map.create({ number, id: String(number), name, title: name,
+      ownerId: req.user.id, asset: null, selectedCountries: selected, styleId })
+    
     res.status(201).json(map)
   })
-  app.get('/api/maps/:id', (req, res) => {
-    const map = findMap(req)
+  app.get('/api/maps/:id', async(req, res) => {
+    const map = await findMap(req)
     return map ? res.json(map) : res.status(404).json({ error: 'Map not found.' })
   })
 
-  app.get('/api/maps/:id/sources', (req, res) => {
-    const map = findMap(req)
+  app.get('/api/maps/:id/sources', async(req, res) => {
+    const map = await findMap(req)
     if (!map) return res.status(404).json({ error: 'Map not found.' })
     if (map.asset) return res.json({
       title: map.asset.title, provider: map.asset.provider, creator: map.asset.author,
@@ -67,25 +67,30 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
     })
   })
 
-  app.post('/api/maps/:id/duplicate', (req, res) => {
-    const original = findMap(req)
+  app.post('/api/maps/:id/duplicate', async(req, res) => {
+    const original = await findMap(req)
     if (!original) return res.status(404).json({ error: 'Map not found.' })
     const number = nextId++
-    const name = original.name + ' (copy)'
-    const map = { ...structuredClone(original), number, id: String(number), name, title: name, collaborators: [] }
-    maps.unshift(map)
+    const name = original.name + '(copy)'
+    const data=original.toObject()
+    delete data._id
+    const map = await Map.create({ ...data,number, id: String(number), name, title: name,
+     collaborators: [] })
     res.status(201).json(map)
   })
 
-  app.delete('/api/maps/:id', (req, res) => {
-    const index = maps.indexOf(findMap(req))
-    if (index === -1) return res.status(404).json({ error: 'Map not found.' })
-    maps.splice(index, 1)
+  app.delete('/api/maps/:id', async (req, res) => {
+     const map = await Map.findOneAndDelete({
+    id: req.params.id,
+    ownerId: req.user.id
+  })
+
+    if (!map) return res.status(404).json({ error: 'Map not found.' })
     res.sendStatus(204)
   })
 
-  function updateMap(req, res) {
-    const map = findMap(req)
+   async function updateMap(req, res) {
+    const map = await findMap(req)
     if (!map) return res.status(404).json({ error: 'Map not found.' })
     const changes = req.body || {}
     const title = changes.title ?? changes.name
@@ -114,18 +119,20 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
       if (changes[field] !== undefined) map[field] = changes[field]
     }
     if (title !== undefined) map.title = map.name = title.trim()
+    await map.save()
     res.json(map)
   }
   app.patch('/api/maps/:id', updateMap)
   app.post('/api/maps/:id', updateMap)
 
-  app.post('/api/maps/:id/share', (req, res) => {
-    const map = findMap(req)
+  app.post('/api/maps/:id/share', async(req, res) => {
+    const map = await findMap(req)
     if (!map) return res.status(404).json({ error: 'Map not found.' })
     const email = String(req.body?.email || '').trim().toLowerCase()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email.' })
     if (!map.collaborators) map.collaborators = []
     if (!map.collaborators.includes(email)) map.collaborators.push(email)
+    await map.save()
     res.json(map)
   })
 

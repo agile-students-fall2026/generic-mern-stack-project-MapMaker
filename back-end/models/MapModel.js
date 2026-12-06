@@ -4,6 +4,7 @@ import mongoose from 'mongoose'
 const mapSchema = new mongoose.Schema({
   number: Number,
   id: String,
+  ownerId: String,
   name: String,
   title: String,
   asset: mongoose.Schema.Types.Mixed,
@@ -11,7 +12,10 @@ const mapSchema = new mongoose.Schema({
   styleId: String,
   subtitle: String,
   imageStyle: String,
-  legendLabels: [String],
+  legendLabels: {
+  type: [String],
+  default: ['Highlighted regions', 'Other regions']
+} ,
   collaborators: {
     type: [String],
     default: []

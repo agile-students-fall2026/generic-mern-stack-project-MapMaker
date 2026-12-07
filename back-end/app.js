@@ -29,7 +29,7 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex'), anthropic
   app.use('/api', requireAuth)
   addHomeRoutes(app)
   addChatRoutes(app)
-  addCountryRoutes(app, anthropic)
+  addCountryRoutes(app, countries.features, anthropic)
   const findMap = (req) => Map.findOne({ id: req.params.id, ownerId: req.user.id })
   const nextNumber = async (ownerId) => {
     const maps = await Map.find({ ownerId })

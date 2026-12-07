@@ -49,6 +49,77 @@ describe('Country answers', () => {
   })
 })
 
+describe('Country answers from Claude', () => {
+  let server
+  let url
+  let cookie
+  let lastRequest
+  let fakeReply
+
+  const fakeAnthropic = {
+    messages: {
+      create: async (request) => {
+        lastRequest = request
+        return fakeReply()
+      }
+    }
+  }
+
+  function textReply(text) {
+    return {
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text }]
+    }
+  }
+
+  before(async () => {
+    server = createApp(undefined, fakeAnthropic).listen(0, '127.0.0.1')
+    await new Promise(resolve => server.once('listening', resolve))
+    url = `http://127.0.0.1:${server.address().port}`
+    cookie = await registerUser(url)
+  })
+
+  after((done) => {
+    server.close(done)
+  })
+
+  async function ask(question) {
+    const response = await fetch(url + '/api/countries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ question })
+    })
+
+    return { status: response.status, data: await response.json() }
+  }
+
+  it('returns the answer with only countries that are on our map', async () => {
+    fakeReply = () => textReply(JSON.stringify({
+      answer: 'About 75 countries drive on the left.',
+      countries: ['GBR', 'JPN', 'GBR', 'MLT', 'XYZ']
+    }))
+
+    const response = await ask('Which countries drive on the left?')
+
+    expect(response.status).to.equal(200)
+    expect(response.data.title).to.equal('Which countries drive on the left?')
+    expect(response.data.description).to.include('About 75 countries drive on the left.')
+    expect(response.data.selectedCountries).to.deep.equal(['GBR', 'JPN'])
+    expect(response.data.sources).to.deep.equal([])
+  })
+
+  it('sends the question and the map country codes to Claude', async () => {
+    fakeReply = () => textReply('{"answer": "None.", "countries": []}')
+
+    await ask('Which countries are landlocked?')
+
+    expect(lastRequest.model).to.equal('claude-opus-5-5')
+    expect(lastRequest.messages[0].content).to.equal('Which countries are landlocked?')
+    expect(lastRequest.system).to.include('GBR United Kingdom')
+    expect(lastRequest.output_config.format.type).to.equal('json_schema')
+  })
+})
+
 describe('Saving country answers', () => {
   it('saves the answer when the database is connected', async () => {
     const saved = []

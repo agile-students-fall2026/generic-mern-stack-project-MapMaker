@@ -41,6 +41,10 @@ describe('Country answers', () => {
     expect((await ask('   ')).status).to.equal(400)
   })
 
+  it('rejects a question longer than 140 characters', async () => {
+    expect((await ask('a'.repeat(141))).status).to.equal(400)
+  })
+
   it('requires the user to be signed in', async () => {
     expect((await ask('Which countries drive on the left?', '')).status).to.equal(401)
   })

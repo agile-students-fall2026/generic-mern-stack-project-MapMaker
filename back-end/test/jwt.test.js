@@ -1,19 +1,22 @@
 import { expect } from 'chai'
 import { SignJWT, jwtVerify } from 'jose'
 import { createApp } from '../app.js'
+import { useFakeMaps } from './fakeMaps.js'
 
 describe('JWT authentication', () => {
   const secret = 'a-test-secret-used-only-for-automated-tests'
   const key = new TextEncoder().encode(secret)
-  let server, base, cookie, user
+  let server, base, cookie, user, restoreMaps
 
   before(async () => {
+    restoreMaps = useFakeMaps()
     server = createApp(secret).listen(0, '127.0.0.1')
     await new Promise(resolve => server.once('listening', resolve))
     base = `http://127.0.0.1:${server.address().port}`
   })
 
   after(async () => {
+    restoreMaps()
     await new Promise(resolve => server.close(resolve))
   })
 

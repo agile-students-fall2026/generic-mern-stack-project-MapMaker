@@ -55,9 +55,11 @@ Registration and login use Express routes `/api/register` and `/api/login`. They
 
 The secret-generation command creates a private `back-end/.env` file. Run it only once (it refuses to overwrite an existing file). For an existing `.env`, add a random `JWT_SECRET` instead. Never commit the secret. Set `NODE_ENV=production` when deploying over HTTPS so session cookies are Secure.
 
-Users and maps are still stored in memory and disappear on restart, pending MongoDB integration. Chat returns a mock response.
+The app needs a MongoDB Atlas database. Add a `MONGODB_URI=` line with the database address to `back-end/.env` (`back-end/.env.example` lists the variable names). Team members get the address from the team's messenger channel. Never commit it. In Atlas, Network Access must allow your IP address. When the back end connects, it prints `MongoDB connected.`
 
-Sharing only saves collaborator email addresses in the mock map data; it does not grant another account access yet.
+Users and maps are stored in MongoDB through mongoose and are still there after a restart. Without `MONGODB_URI`, the map pages do not work. Chat returns a mock response.
+
+Sharing only saves collaborator email addresses on the map in MongoDB; it does not grant another account access yet.
 
 Search shows six editable sample maps from mock JSON in Express, with country boundaries from Natural Earth. They are examples, not AI-generated or historical research results. The previous live Wikimedia map search is preserved on the local `vincent-live-map-search-next-sprint` branch for later work.
 

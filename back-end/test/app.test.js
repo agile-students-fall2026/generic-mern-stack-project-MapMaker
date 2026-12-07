@@ -1,11 +1,14 @@
 import { expect } from 'chai'
 import { createApp } from '../app.js'
 import { registerUser } from './testSession.js'
+import { useFakeMaps } from './fakeMaps.js'
+import Map from '../models/MapModel.js'
 
 describe('MapMaker Express API', () => {
-  let server, base, mapId, cookie
+  let server, base, mapId, cookie, restoreMaps
 
   before(async () => {
+    restoreMaps = useFakeMaps()
     server = createApp().listen(0, '127.0.0.1')
     await new Promise((resolve) => server.once('listening', resolve))
     base = `http://127.0.0.1:${server.address().port}`
@@ -13,6 +16,7 @@ describe('MapMaker Express API', () => {
   })
 
   after(async () => {
+    restoreMaps()
     await new Promise((resolve) => server.close(resolve))
   })
 
@@ -200,5 +204,11 @@ describe('MapMaker Express API', () => {
     expect((await request('/api/maps/' + id + '/share', 'POST', collaborator)).data.collaborators).to.have.length(1)
     expect((await request('/api/maps/' + id + '/share', 'POST', { email: 'not-an-email' })).status).to.equal(400)
     expect((await request('/api/maps/missing/share', 'POST', collaborator)).status).to.equal(404)
+  })
+
+  it('continues map numbers after maps already saved in the database', async () => {
+    const me = await request('/api/auth/me')
+    await Map.create({ number: 41, id: '41', ownerId: me.data.id, name: 'Saved earlier' })
+    expect((await request('/api/maps', 'POST', { name: 'Next map' })).data.id).to.equal('42')
   })
 })

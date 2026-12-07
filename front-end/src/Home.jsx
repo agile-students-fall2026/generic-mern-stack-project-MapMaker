@@ -46,7 +46,7 @@ function Home({ onCreateMap }) {
 
       <form className="prompt-box" onSubmit={createMap}>
         <textarea
-          placeholder="Search sample maps..."
+          placeholder="Ask a question, e.g. countries that drive on the left"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />

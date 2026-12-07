@@ -10,3 +10,7 @@ export function cleanMapQuery(text) {
 export const searchMaps = (query, signal) => api('/search', {
   method: 'POST', body: { query }, signal,
 })
+
+export const askCountries = (question, signal) => api('/countries', {
+  method: 'POST', body: { question }, signal,
+})

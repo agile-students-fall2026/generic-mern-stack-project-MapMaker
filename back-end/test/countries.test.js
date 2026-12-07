@@ -1,5 +1,6 @@
 import { expect } from 'chai'
 import { createApp } from '../app.js'
+import { saveAnswer } from '../countries.js'
 import { registerUser } from './testSession.js'
 
 describe('Country answers', () => {
@@ -47,5 +48,47 @@ describe('Country answers', () => {
 
   it('requires the user to be signed in', async () => {
     expect((await ask('Which countries drive on the left?', '')).status).to.equal(401)
+  })
+})
+
+describe('Saving country answers', () => {
+  it('saves the answer when the database is connected', async () => {
+    const saved = []
+    const fakeModel = {
+      create: async (answer) => {
+        saved.push(answer)
+      }
+    }
+
+    const result = await saveAnswer({ question: 'Which countries drive on the left?' }, fakeModel, true)
+
+    expect(result).to.equal(true)
+    expect(saved[0].question).to.equal('Which countries drive on the left?')
+  })
+
+  it('skips saving when the database is not connected', async () => {
+    const saved = []
+    const fakeModel = {
+      create: async (answer) => {
+        saved.push(answer)
+      }
+    }
+
+    const result = await saveAnswer({ question: 'Which countries drive on the left?' }, fakeModel, false)
+
+    expect(result).to.equal(false)
+    expect(saved).to.deep.equal([])
+  })
+
+  it('returns false instead of failing when saving fails', async () => {
+    const fakeModel = {
+      create: async () => {
+        throw new Error('database is down')
+      }
+    }
+
+    const result = await saveAnswer({ question: 'Which countries drive on the left?' }, fakeModel, true)
+
+    expect(result).to.equal(false)
   })
 })

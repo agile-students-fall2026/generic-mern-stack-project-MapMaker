@@ -7,6 +7,7 @@ const answerSchema = new mongoose.Schema({
     trim: true,
     maxlength: 140
   },
+  ownerId: String,
   title: String,
   description: String,
   selectedCountries: [String],

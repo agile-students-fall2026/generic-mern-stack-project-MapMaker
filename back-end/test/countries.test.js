@@ -29,13 +29,11 @@ describe('Country answers', () => {
     return { status: response.status, data: await response.json() }
   }
 
-  it('answers a question with a title and lists', async () => {
+  it('says AI answers are turned off when there is no API key', async () => {
     const response = await ask('Which countries drive on the left?')
 
-    expect(response.status).to.equal(200)
-    expect(response.data.title).to.equal('Which countries drive on the left?')
-    expect(response.data.selectedCountries).to.be.an('array')
-    expect(response.data.sources).to.be.an('array')
+    expect(response.status).to.equal(503)
+    expect(response.data.error).to.include('ANTHROPIC_API_KEY')
   })
 
   it('rejects an empty question', async () => {

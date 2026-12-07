@@ -21,7 +21,6 @@ const validCountries = (selected) => Array.isArray(selected)
 
 export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
   const app = express()
-  let nextId = 1
 
   app.use(express.json({ limit: '100kb' }))
 
@@ -32,6 +31,14 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
   addChatRoutes(app)
   addCountryRoutes(app)
   const findMap = (req) => Map.findOne({ id: req.params.id, ownerId: req.user.id })
+  const nextNumber = async (ownerId) => {
+    const maps = await Map.find({ ownerId })
+    let highest = 0
+    for (const map of maps) {
+      if (map.number > highest) highest = map.number
+    }
+    return highest + 1
+  }
   app.get('/api/maps', async (req, res) => res.json(await Map.find({ ownerId: req.user.id })))
 
   app.post('/api/maps', async (req, res) => {
@@ -42,7 +49,7 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
       return res.status(400).json({ error: 'Invalid country selection.' })
     }
     const styleId = styles.includes(req.body?.styleId) ? req.body.styleId : 'atlas'
-    const number = nextId++
+    const number = await nextNumber(req.user.id)
     const map = await Map.create({ number, id: String(number), name, title: name,
       ownerId: req.user.id, asset: null, selectedCountries: selected, styleId })
     
@@ -70,8 +77,8 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
   app.post('/api/maps/:id/duplicate', async(req, res) => {
     const original = await findMap(req)
     if (!original) return res.status(404).json({ error: 'Map not found.' })
-    const number = nextId++
-    const name = original.name + '(copy)'
+    const number = await nextNumber(req.user.id)
+    const name = original.name + ' (copy)'
     const data=original.toObject()
     delete data._id
     const map = await Map.create({ ...data,number, id: String(number), name, title: name,

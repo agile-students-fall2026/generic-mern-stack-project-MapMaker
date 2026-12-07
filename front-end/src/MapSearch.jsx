@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { cleanMapQuery, searchMaps } from './map-editor/mapCatalog'
+import { askCountries, cleanMapQuery, searchMaps } from './map-editor/mapCatalog'
 import MapPreview from './map-editor/MapPreview'
 import './MapSearch.css'
 import BackArrow from './BackArrow'
@@ -18,6 +18,8 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
   const [error, setError] = useState('')
   const [selecting, setSelecting] = useState(false)
   const [refresh, setRefresh] = useState(0)
+  const [answer, setAnswer] = useState(null)
+  const [answerMessage, setAnswerMessage] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -34,6 +36,25 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
       if (!controller.signal.aborted) setError(err.message)
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false)
+    })
+    return () => controller.abort()
+  }, [query, refresh])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    Promise.resolve().then(() => {
+      if (controller.signal.aborted) return
+      setAnswer(null)
+      setAnswerMessage('')
+      if (!query) return
+      setAnswerMessage('Asking the AI...')
+      return askCountries(query, controller.signal)
+    }).then((data) => {
+      if (!data || controller.signal.aborted) return
+      setAnswer(data)
+      setAnswerMessage('')
+    }).catch((err) => {
+      if (!controller.signal.aborted) setAnswerMessage(err.message)
     })
     return () => controller.abort()
   }, [query, refresh])
@@ -90,8 +111,21 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
 
       {loading && <p role="status">Loading maps...</p>}
       {error && <p role="alert">{error}</p>}
-      {!loading && !error && !results.length && <p>No sample maps match. Try a region above or start with a blank map.</p>}
+      {answerMessage && <p className="map-search-hint">{answerMessage}</p>}
+      {!loading && !error && !results.length && !answer && <p>No sample maps match. Try a region above or start with a blank map.</p>}
       <div className="map-search-results">
+        {answer && (
+          <article className="map-search-card">
+            <div className="map-search-preview">
+              <MapPreview selectedCountries={answer.selectedCountries} />
+            </div>
+            <h2>{answer.title}</h2>
+            <p>{answer.description}</p>
+            <div className="map-search-actions">
+              <button disabled={selecting} onClick={() => openMap(answer)}>Use this map</button>
+            </div>
+          </article>
+        )}
         {results.map((template) => (
           <article className="map-search-card" key={template.id}>
             <div className="map-search-preview">

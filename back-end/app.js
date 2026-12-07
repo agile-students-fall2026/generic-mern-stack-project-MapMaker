@@ -19,7 +19,7 @@ const validCountries = (selected) => Array.isArray(selected)
   && selected.every((id) => countryIds.has(id))
   && new Set(selected).size === selected.length
 
-export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
+export function createApp(jwtSecret = randomBytes(32).toString('hex'), anthropic = null) {
   const app = express()
 
   app.use(express.json({ limit: '100kb' }))
@@ -29,7 +29,7 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex')) {
   app.use('/api', requireAuth)
   addHomeRoutes(app)
   addChatRoutes(app)
-  addCountryRoutes(app)
+  addCountryRoutes(app, countries.features, anthropic)
   const findMap = (req) => Map.findOne({ id: req.params.id, ownerId: req.user.id })
   const nextNumber = async (ownerId) => {
     const maps = await Map.find({ ownerId })

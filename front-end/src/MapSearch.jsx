@@ -46,7 +46,7 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
       if (controller.signal.aborted) return
       setAnswer(null)
       setAnswerMessage('')
-      if (!query) return
+      if (!query || EXAMPLES.includes(query)) return
       setAnswerMessage('Asking the AI...')
       return askCountries(query, controller.signal)
     }).then((data) => {
@@ -112,7 +112,7 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
       {loading && <p role="status">Loading maps...</p>}
       {error && <p role="alert">{error}</p>}
       {answerMessage && <p className="map-search-hint">{answerMessage}</p>}
-      {!loading && !error && !results.length && !answer && <p>No sample maps match. Try a region above or start with a blank map.</p>}
+      {!loading && !error && !results.length && !answer && !answerMessage && <p>No sample maps match. Try a region above or start with a blank map.</p>}
       <div className="map-search-results">
         {answer && (
           <article className="map-search-card">

@@ -167,4 +167,45 @@ describe('Password Reset', () => {
     expect(firstReset.status).to.equal(200)
     expect(secondReset.status).to.equal(400)
   })
+
+  it('invalidates the old login session after a password reset', async () => {
+    const email = `session-${Date.now()}@example.com`
+
+    const registered = await fetch(url + '/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: 'Session Tester',
+        email,
+        password: 'oldpassword123'
+      })
+    })
+
+    expect(registered.status).to.equal(201)
+
+    const cookie = registered.headers.get('set-cookie')?.split(';')[0]
+    expect(cookie).to.match(/^mapmaker_token=/)
+
+    const beforeReset = await fetch(url + '/api/auth/me', {
+      headers: { Cookie: cookie }
+    })
+
+    expect(beforeReset.status).to.equal(200)
+
+    const token = await getResetToken(email)
+
+    const reset = await post('/api/reset-password', {
+      token,
+      newPassword: 'newpassword123'
+    })
+
+    expect(reset.status).to.equal(200)
+
+    const afterReset = await fetch(url + '/api/auth/me', {
+      headers: { Cookie: cookie }
+    })
+
+    expect(afterReset.status).to.equal(401)
+  })
+
 })

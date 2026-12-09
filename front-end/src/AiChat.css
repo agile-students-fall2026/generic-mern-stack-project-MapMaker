@@ -121,3 +121,16 @@
 .ai-chat .chat-suggestion:hover {
   background-color: #f2f2f2;
 }
+
+.chat-preview {
+  margin-bottom: 20px;
+}
+
+.chat-preview details {
+  margin-bottom: 12px;
+}
+
+.ai-chat button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

@@ -57,11 +57,13 @@ The secret-generation command creates a private `back-end/.env` file. Run it onl
 
 The app needs a MongoDB Atlas database. Add a `MONGODB_URI=` line with the database address to `back-end/.env` (`back-end/.env.example` lists the variable names). Team members get the address from the team's messenger channel. Never commit it. In Atlas, Network Access must allow your IP address. When the back end connects, it prints `MongoDB connected.`
 
+AI country answers use the Claude API. To turn them on, add an `ANTHROPIC_API_KEY=` line with a key to `back-end/.env` and run `npm install` in `back-end`. If without a key, the app still runs, but the search page says that AI answers are turned off. Or you can use `npm test` which uses a fake AI and doesn't need a key.
+
 Users and maps are stored in MongoDB through mongoose and are still there after a restart. Without `MONGODB_URI`, the map pages do not work. Chat returns a mock response.
 
 Sharing only saves collaborator email addresses on the map in MongoDB; it does not grant another account access yet.
 
-Search shows six editable sample maps from mock JSON in Express, with country boundaries from Natural Earth. They are examples, not AI-generated or historical research results. The previous live Wikimedia map search is preserved on the local `vincent-live-map-search-next-sprint` branch for later work.
+Search shows six editable sample maps from mock JSON in Express, with country boundaries from Natural Earth. The sample maps are examples, not AI-generated or historical research results. The search page also sends the question to `POST /api/countries`, which asks Claude which countries on the map answer it and shows them as an extra map. These answers come from the AI's own knowledge, without sources, and can be wrong. Each question and answer is saved in MongoDB. The previous live Wikimedia map search is preserved on the local `vincent-live-map-search-next-sprint` branch for later work.
 
 **Run backend tests and coverage:**
 

@@ -2,6 +2,7 @@ import { useState} from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import './MyMaps.css'
 import BackArrow from './BackArrow'
+import MapPreview from './map-editor/MapPreview'
 
 function MyMaps({ maps, onCreateMap, onDeleteMap, onDuplicateMap,onshareMap, mapError }){
     const [newMap,setNewMap]=useState("")
@@ -71,7 +72,8 @@ function MyMaps({ maps, onCreateMap, onDeleteMap, onDuplicateMap,onshareMap, map
                 onClick={() => navigate("/Map-Editor", { state: {  map:map } })}
             > 
                 <div className="map-picture">
-                {map.asset ? <img src={map.image} alt="Map Preview" /> : <span>World map</span>}
+                {map.asset ? <img src={map.asset.thumbnail || map.asset.url} alt={map.asset.title || 'Map preview'} /> :
+                    <MapPreview styleId={map.styleId} selectedCountries={map.selectedCountries} />}
                 </div>
                 <div className="map-name">
                     <p>{map.name}</p>

@@ -204,7 +204,7 @@ export default function MapEditor({ onRenameMap }) {
             placeholder="Tell MapMaker what to change..."
             value={instruction}
             onChange={(event) => setInstruction(event.target.value)}
-            maxLength={180}
+            maxLength={140}
           />
           <button disabled={!instruction.trim()}>Send</button>
         </form>

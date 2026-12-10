@@ -1,20 +1,26 @@
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import './Menu.css'
 import api from './api'
 
 function Menu({ onLogout }) {
     const navigate = useNavigate()
+    const location = useLocation()
+    const closeMenu = () => navigate(location.state?.backgroundLocation ? -1 : '/home', { replace: !location.state?.backgroundLocation })
     const [menu, setMenu] = useState({ user: '', links: [] })
     const [error, setError] = useState('')
 
     useEffect(() => {
-        api('/menu').then(setMenu).catch(() => setMenu({ user: 'Guest', links: [] }))
+        const controller = new AbortController()
+        api('/menu', { signal: controller.signal }).then(setMenu).catch((err) => {
+            if (!controller.signal.aborted) setError(err.message)
+        })
+        return () => controller.abort()
     }, [])
 
     async function openLink(link) {
-        if (link.path !== '/login') return navigate(link.path)
+        if (link.path !== '/login') return navigate(link.path, { replace: true })
         try {
             await api('/auth/logout', { method: 'POST' })
         } catch (err) {
@@ -30,7 +36,7 @@ function Menu({ onLogout }) {
     return (
         <div className="menu-overlay">
             <div className="menu-panel">
-                <button className="close-button" onClick={() => navigate(window.history.state?.idx > 0 ? -1 : '/home')}>
+                <button className="close-button" onClick={closeMenu}>
                     Close
                 </button>
 

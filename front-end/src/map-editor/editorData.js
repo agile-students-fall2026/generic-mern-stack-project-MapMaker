@@ -29,6 +29,7 @@ export function getMapFor(selectedMap) {
     ...selectedMap,
     id,
     title: selectedMap.title || selectedMap.name || DEFAULT_MAP.title,
+    subtitle: selectedMap.subtitle ?? (id === DEFAULT_MAP.id ? DEFAULT_MAP.subtitle : ''),
     asset: selectedMap.asset || null,
     selectedCountries: selectedMap.selectedCountries || [],
     legendLabels: selectedMap.legendLabels || [...DEFAULT_MAP.legendLabels],

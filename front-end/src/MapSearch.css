@@ -1,20 +1,75 @@
-.map-search { max-width: 900px; padding: 20px; margin: 0 auto; }
-.map-search header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-.map-search header h2 { font-size: 20px; }
-.map-search h1 { font-size: 25px; margin: 0 0 20px; }
-.map-search button { padding: 8px 12px; border: 1px solid #999; background: #eee; cursor: pointer; }
+.map-search {
+  max-width: 1120px;
+  padding: 20px 24px 40px;
+  margin: 0 auto;
+  color: #333;
+}
+
+.map-search header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.map-search h1 { font-size: 28px; margin: 0 0 18px; }
+.map-search button {
+  padding: 10px 14px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.map-search button:hover { background: #1d4ed8; }
 .map-search button:disabled { opacity: .6; cursor: default; }
+.map-search .Back-arrow { position: static; font-size: 20px; padding: 6px 14px; }
 .map-search-form { display: flex; gap: 8px; }
-.map-search-form input { flex: 1; min-width: 0; padding: 10px; font: inherit; }
-.map-search-examples { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
-.map-search-examples button { font-size: 12px; padding: 6px 9px; }
-.map-search-hint { color: #555; font-size: 13px; }
-.map-search-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-top: 24px; }
-.map-search-card { min-width: 0; border: 1px solid #ddd; padding: 9px; }
-.map-search-preview svg { display: block; width: 100%; height: 160px; background: #f5f5f5; }
-.map-search-card h2 { font-size: 14px; line-height: 1.4; margin: 9px 0 5px; overflow-wrap: anywhere; }
-.map-search-card p { font-size: 12px; color: #555; min-height: 30px; }
-.map-search-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.map-search-actions button { font-size: 12px; }
-@media (max-width: 650px) { .map-search-results { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 440px) { .map-search-results { grid-template-columns: 1fr; } .map-search-preview svg { height: 200px; } }
+.map-search-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font: inherit;
+}
+.map-search-examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.map-search .map-search-examples button,
+.map-search .map-search-secondary { background: white; color: #2563eb; font-size: 14px; }
+.map-search .map-search-examples button:hover,
+.map-search .map-search-secondary:hover { background: #eaf1ff; }
+.map-search-intro { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.map-search-hint { color: #555; font-size: 14px; line-height: 1.5; }
+.map-search-section-title { font-size: 20px; margin: 24px 0 12px; }
+.map-search-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.map-search-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+.map-search-preview { min-width: 0; overflow: hidden; border: 1px solid #e3e7ed; border-radius: 8px; }
+.map-search-preview svg { display: block; width: 100%; height: auto; }
+.map-search-card h2 { font-size: 18px; line-height: 1.4; margin: 12px 0 6px; overflow-wrap: anywhere; }
+.map-search-card p { font-size: 14px; color: #555; line-height: 1.5; overflow-wrap: anywhere; }
+.map-search-actions { margin-top: auto; padding-top: 8px; }
+.map-search-answer {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  margin: 20px 0 24px;
+  background: #f8faff;
+}
+.map-search-details { min-width: 0; }
+.map-search-label { font-size: 13px; color: #2563eb; font-weight: bold; }
+.map-search :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+@media (max-width: 680px) {
+  .map-search { padding: 16px; }
+  .map-search-results, .map-search-answer { grid-template-columns: 1fr; }
+  .map-search-answer { gap: 12px; }
+}

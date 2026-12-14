@@ -10,6 +10,7 @@ import AiChat from './AiChat'
 import MapSearch from './MapSearch'
 import api from './api'
 import EditorProvider from './map-editor/EditorProvider'
+import EditorWorkspace from './map-editor/EditorWorkspace'
 import { StylePage, EditTextPage, SourcesPage } from './map-editor/EditorScreens'
 import { ForgotPassword, ResetPassword } from './PasswordReset'
 
@@ -176,18 +177,14 @@ function MapRoutes({
             />
           }
         />
-        <Route path="/chat" element={<AiChat />} />
-        <Route
-          path="/Map-Editor"
-          element={<MapEditor onRenameMap={renameMap} />}
-        />
-        <Route path="/style" element={<StylePage />} />
-        <Route
-          path="/edit-text"
-          element={<EditTextPage onRenameMap={renameMap} />}
-        />
-        <Route path="/source" element={<SourcesPage />} />
-        <Route path="/sources" element={<SourcesPage />} />
+        <Route element={<EditorWorkspace />}>
+          <Route path="/chat" element={<AiChat />} />
+          <Route path="/Map-Editor" element={<MapEditor onRenameMap={renameMap} />} />
+          <Route path="/style" element={<StylePage />} />
+          <Route path="/edit-text" element={<EditTextPage onRenameMap={renameMap} />} />
+          <Route path="/source" element={<SourcesPage />} />
+          <Route path="/sources" element={<SourcesPage />} />
+        </Route>
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<Navigate to="/home" replace />} />

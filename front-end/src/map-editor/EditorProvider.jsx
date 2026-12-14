@@ -26,22 +26,15 @@ export default function EditorProvider({ children }) {
     }
   }, [])
 
-  const openMap = useCallback((selectedMap) => {
-    if (!selectedMap) return
-    const id = String(selectedMap.id ?? selectedMap.number ?? selectedMap.name ?? 'demo-world')
+  const openMap = useCallback(async (id) => {
     currentId.current = id
     setSaveError('')
     const loaded = ++version.current
-    setMap(getMapFor({ ...selectedMap, ...saves.current.pending(id) }))
-    if (id !== 'demo-world') {
-      saves.current.wait().then(() => api('/maps/' + id)).then((saved) => {
-        if (currentId.current === id && loaded === version.current) {
-          setMap(getMapFor({ ...saved, ...saves.current.pending(id) }))
-          if (saves.current.pending(id)) setSaveError('Some changes have not been saved. Edit the map to retry.')
-        }
-      }).catch((error) => {
-        if (currentId.current === id && loaded === version.current) setSaveError(error.message)
-      })
+    await saves.current.wait()
+    const saved = await api('/maps/' + encodeURIComponent(id))
+    if (currentId.current === id && loaded === version.current) {
+      setMap(getMapFor({ ...saved, ...saves.current.pending(id) }))
+      if (saves.current.pending(id)) setSaveError('Some changes have not been saved. Edit the map to retry.')
     }
   }, [])
 

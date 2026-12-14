@@ -90,11 +90,13 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
 
   return (
     <main className="map-search">
-      <BackArrow/>
-      <button onClick={() => navigate('/menu', { state: { backgroundLocation: location } })}>Menu</button>
+      <header>
+        <BackArrow />
+        <button onClick={() => navigate('/menu', { state: { backgroundLocation: location } })}>Menu</button>
+      </header>
       <h1>Choose a map</h1>
       <form className="map-search-form" onSubmit={search}>
-        <input aria-label="Search maps" value={input} placeholder="Search sample maps" onChange={(event) => setInput(event.target.value)} />
+        <input aria-label="Search maps" value={input} placeholder="Search maps or ask a country question" onChange={(event) => setInput(event.target.value)} />
         <button type="submit">Search</button>
       </form>
       <div className="map-search-examples">
@@ -106,28 +108,33 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
           }}>{example}</button>
         ))}
       </div>
-      <p className="map-search-hint">Choose an editable sample map, or start from a blank world map.</p>
-      <button disabled={selecting} onClick={blankMap}>Start with blank world map</button>
+      <div className="map-search-intro">
+        <p className="map-search-hint">Choose an editable sample map, or start from a blank world map.</p>
+        <button className="map-search-secondary" disabled={selecting} onClick={blankMap}>Start with blank world map</button>
+      </div>
 
       {loading && <p role="status">Loading maps...</p>}
       {error && <p role="alert">{error}</p>}
-      {answerMessage && <p className="map-search-hint">{answerMessage}</p>}
+      {answerMessage && <p className="map-search-hint" role="status">{answerMessage}</p>}
       {!loading && !error && !results.length && !answer && !answerMessage && <p>No sample maps match. Try a region above or start with a blank map.</p>}
-      <div className="map-search-results">
-        {answer && (
-          <article className="map-search-card">
+      {answer && (
+          <article className="map-search-card map-search-answer">
             <div className="map-search-preview">
               <MapPreview selectedCountries={answer.selectedCountries} />
             </div>
-            <h2>{answer.title}</h2>
-            <p>{answer.description}</p>
-            {!answer.answerId && <p>This answer could not be saved. Try the search again to create a map from it.</p>}
-            <div className="map-search-actions">
+            <div className="map-search-details">
+              <span className="map-search-label">AI-generated map</span>
+              <h2>{answer.title}</h2>
+              <p>{answer.description}</p>
+              <p className="map-search-hint">{answer.selectedCountries.length} countries highlighted</p>
+              {!answer.answerId && <p role="alert">This answer could not be saved. Try the search again to create a map from it.</p>}
               <button disabled={selecting || !answer.answerId} onClick={() => openMap(answer)}>Use this map</button>
             </div>
           </article>
-        )}
-        {results.map((template) => (
+      )}
+      {!loading && results.length > 0 && <h2 className="map-search-section-title">Sample maps</h2>}
+      <div className="map-search-results">
+        {!loading && results.map((template) => (
           <article className="map-search-card" key={template.id}>
             <div className="map-search-preview">
               <MapPreview styleId={template.styleId} selectedCountries={template.selectedCountries} />

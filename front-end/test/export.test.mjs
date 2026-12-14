@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { drawMap } from '../src/map-editor/exportMap.js'
+import { drawMap, exportPng } from '../src/map-editor/exportMap.js'
 import { DEFAULT_MAP, getMapFor, STYLES } from '../src/map-editor/editorData.js'
 
 function canvas() {
@@ -9,6 +9,7 @@ function canvas() {
     fillRect: (...args) => calls.push(['rect', ...args]),
     fillText: (...args) => calls.push(['text', ...args]),
     drawImage: (...args) => calls.push(['image', ctx.filter, ...args]),
+    scale: (...args) => calls.push(['scale', ...args]),
   }
   return { ctx, calls }
 }
@@ -49,4 +50,39 @@ test('saved maps do not inherit the demo subtitle', () => {
   assert.equal(getMapFor({ id: '7', name: 'My Map' }).subtitle, '')
   assert.equal(getMapFor({ id: '7', subtitle: 'My subtitle' }).subtitle, 'My subtitle')
   assert.equal(getMapFor({ id: 'demo-world' }).subtitle, DEFAULT_MAP.subtitle)
+})
+
+test('exports standard and high-resolution PNGs without stretching a small SVG bitmap', async (t) => {
+  const { ctx, calls } = canvas()
+  const attributes = {}
+  const svg = { cloneNode: () => ({ setAttribute: (key, value) => { attributes[key] = value } }) }
+  const output = { getContext: () => ctx, toDataURL: () => 'data:image/png;base64,' }
+  const link = { click: () => {} }
+  const globals = {
+    document: { createElement: (tag) => tag === 'canvas' ? output : link },
+    XMLSerializer: class { serializeToString() { return '<svg/>' } },
+    Image: class {
+      get naturalWidth() { return Number(attributes.width) }
+      get naturalHeight() { return Number(attributes.height) }
+      async decode() {}
+    },
+  }
+  const previous = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]))
+  Object.assign(globalThis, globals)
+  t.after(() => {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete globalThis[key]
+      else globalThis[key] = value
+    }
+  })
+
+  for (const scale of [1, 2]) {
+    await exportPng(svg, DEFAULT_MAP, STYLES[0], null, scale)
+    assert.equal(output.width, 1400 * scale)
+    assert.equal(output.height, 900 * scale)
+    assert.equal(attributes.width, String(1400 * scale))
+    assert.equal(attributes.height, String(750 * scale))
+    assert.deepEqual(calls.filter(call => call[0] === 'scale').at(-1), ['scale', scale, scale])
+  }
+  await assert.rejects(exportPng(svg, DEFAULT_MAP, STYLES[0], null, 10), /Invalid export resolution/)
 })

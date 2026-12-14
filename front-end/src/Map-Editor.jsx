@@ -18,6 +18,9 @@ export default function MapEditor({ onRenameMap }) {
   const [instruction, setInstruction] = useState('')
   const [message, setMessage] = useState('')
   const [exportOpen, setExportOpen] = useState(false)
+  const [exportScale, setExportScale] = useState(1)
+  const [exportError, setExportError] = useState('')
+  const [exporting, setExporting] = useState(false)
   const [pending, setPending] = useState(false)
   const request = useRef(null)
   const mapRef = useRef(null)
@@ -101,12 +104,17 @@ export default function MapEditor({ onRenameMap }) {
   }
 
   async function download() {
+    if (exporting) return
+    setExporting(true)
+    setExportError('')
     try {
-      await exportPng(mapRef.current, map, colors, imageRef.current)
+      await exportPng(mapRef.current, map, colors, imageRef.current, exportScale)
       setExportOpen(false)
       setMessage('Map downloaded as PNG.')
     } catch {
-      setMessage('Export failed. Please try again.')
+      setExportError('Export failed. Please try again.')
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -169,7 +177,7 @@ export default function MapEditor({ onRenameMap }) {
           <button onClick={() => navigate('/edit-text')}>Edit Text</button>
           <button
             className="mm-editor-export"
-            onClick={() => setExportOpen(true)}
+            onClick={() => { setExportError(''); setExportOpen(true) }}
           >
             Export
           </button>
@@ -211,23 +219,28 @@ export default function MapEditor({ onRenameMap }) {
                 type="button"
                 onClick={() => setExportOpen(false)}
                 aria-label="Close export"
+                disabled={exporting}
               >
                 X
               </button>
             </div>
 
-            <label htmlFor="file-type">File Type:</label>
+            <label htmlFor="export-resolution">PNG resolution:</label>
 
-            <select id="file-type" defaultValue="png">
-              <option value="png">PNG</option>
+            <select id="export-resolution" value={exportScale} disabled={exporting}
+              onChange={(event) => setExportScale(Number(event.target.value))}>
+              <option value={1}>Standard (1400 × 900)</option>
+              <option value={2}>High resolution (2800 × 1800)</option>
             </select>
+            {map.asset && exportScale === 2 && <p>Image detail depends on the original image resolution.</p>}
+            {exportError && <p className="mm-error" role="alert">{exportError}</p>}
 
             <div className="mm-export-actions">
-              <button onClick={() => setExportOpen(false)}>
+              <button disabled={exporting} onClick={() => setExportOpen(false)}>
                 Cancel
               </button>
-              <button onClick={download}>
-                Download
+              <button disabled={exporting} onClick={download}>
+                {exporting ? 'Exporting...' : 'Download'}
               </button>
             </div>
           </div>

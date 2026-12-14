@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import MapPreview from './map-editor/MapPreview'
 import MapImage from './map-editor/MapImage'
 import { EditorHeader } from './map-editor/EditorScreens'
@@ -13,8 +13,7 @@ import BackArrow from './BackArrow'
 
 export default function MapEditor({ onRenameMap }) {
   const navigate = useNavigate()
-  const location = useLocation()
-  const { map, saveError, openMap, updateMap } = useEditor()
+  const { map, saveError, updateMap } = useEditor()
   const [instruction, setInstruction] = useState('')
   const [message, setMessage] = useState('')
   const [exportOpen, setExportOpen] = useState(false)
@@ -23,9 +22,6 @@ export default function MapEditor({ onRenameMap }) {
   const mapRef = useRef(null)
   const imageRef = useRef(null)
   const colors = STYLES.find(({ id }) => id === map.styleId) || STYLES[0]
-
-  useEffect(() => { if (location.state?.map) openMap(location.state.map) }, [location.state?.map, openMap])
-
   // Stop waiting for the AI when the editor closes, so answer doesn't change other maps
   useEffect(() => {
     return () => request.current?.abort()

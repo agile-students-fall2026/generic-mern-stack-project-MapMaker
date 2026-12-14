@@ -40,14 +40,16 @@ export function drawMap(ctx, image, map, colors) {
   }
 }
 
-export async function exportPng(svg, map, colors, rasterImage) {
+export async function exportPng(svg, map, colors, rasterImage, scale = 1) {
+  if (scale !== 1 && scale !== 2) throw new Error('Invalid export resolution')
   let url
   try {
     let image = rasterImage
     if (!map.asset) {
       const copy = svg.cloneNode(true)
-      copy.setAttribute('width', '840')
-      copy.setAttribute('height', '450')
+      // Render the vector map at output resolution instead of enlarging a small bitmap.
+      copy.setAttribute('width', String(1400 * scale))
+      copy.setAttribute('height', String(750 * scale))
       url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }))
       image = new Image()
       image.src = url
@@ -55,10 +57,11 @@ export async function exportPng(svg, map, colors, rasterImage) {
     }
     if (!image?.naturalWidth || !image.naturalHeight) throw new Error('Image has not loaded yet')
     const canvas = document.createElement('canvas')
-    canvas.width = 1400
-    canvas.height = 900
+    canvas.width = 1400 * scale
+    canvas.height = 900 * scale
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('Canvas unavailable')
+    ctx.scale(scale, scale)
     drawMap(ctx, image, map, colors)
     const link = document.createElement('a')
     link.href = canvas.toDataURL('image/png')

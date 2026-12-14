@@ -7,12 +7,15 @@ import { useEditor } from './editorContext'
 import api from '../api'
 import './EditorScreens.css'
 
-export function EditorHeader() {
+export function EditorHeader({ backTo, backLabel }) {
   const navigate = useNavigate()
   const location = useLocation()
   return (
     <header className="mm-header">
-      <button className="mm-logo" onClick={() => navigate('/home')}>Logo</button>
+      <div className="mm-header-start">
+        {backTo && <button className="mm-back" onClick={() => navigate(backTo)}>← {backLabel}</button>}
+        <button className="mm-logo" onClick={() => navigate('/home')}>MapMaker</button>
+      </div>
       <button onClick={() => navigate('/menu', {
         state: { backgroundLocation: location }
       })}>
@@ -24,18 +27,20 @@ export function EditorHeader() {
 
 function EditorPanel({ title, map, children }) {
   return (
-    <div className="mm-shell">
+    <div className="mm-shell mm-panel-page">
       <main className="mm-content">
-        <EditorHeader />
+        <EditorHeader backTo="/Map-Editor" backLabel="Editor" />
         <h1 className="mm-map-title">{map.title || 'Untitled map'}</h1>
-        <div className="mm-map-image">
-          {map.asset ? <MapImage asset={map.asset} filter={IMAGE_STYLES.find((s) => s.id === map.imageStyle)?.filter} />
-            : <MapPreview styleId={map.styleId} selectedCountries={map.selectedCountries} />}
+        <div className="mm-panel-layout">
+          <div className="mm-map-image">
+            {map.asset ? <MapImage asset={map.asset} filter={IMAGE_STYLES.find((s) => s.id === map.imageStyle)?.filter} />
+              : <MapPreview styleId={map.styleId} selectedCountries={map.selectedCountries} />}
+          </div>
+          <section className="mm-panel" aria-label={title}>
+            <h2>{title}</h2>
+            {children}
+          </section>
         </div>
-        <section className="mm-panel" aria-label={title}>
-          <h2>{title}</h2>
-          {children}
-        </section>
       </main>
     </div>
   )

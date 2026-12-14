@@ -1,38 +1,42 @@
 .mm-shell { min-height: 100vh; background: white; color: #222; font-family: Arial, sans-serif; }
-.mm-content { max-width: 540px; margin: auto; padding: 12px 20px 35px; }
-.mm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.mm-content { width: 100%; max-width: 1120px; margin: 0 auto; padding: 20px 24px 32px; }
+.mm-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 24px; }
+.mm-header-start { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
 .mm-shell button { cursor: pointer; font: inherit; }
-.mm-header button, .mm-actions button{
-  background:#2563eb;
+.mm-header button, .mm-actions button {
+  background: #2563eb;
   color: white;
-  border: none;
-  border-radius:0;
-  padding:9px 15px
-} 
-.mm-style-grid button {
-  background: #ddd; border: 1px solid #888; border-radius: 0; padding: 9px 15px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  padding: 9px 14px;
 }
-.mm-header .mm-logo { background: none; border: 0; color: #2563eb; font-size: 18px; font-weight: bold; padding-left: 0; }
-.mm-map-title { margin: 0 0 20px; font-size: 20px; text-align: center; overflow-wrap: anywhere; }
-.mm-map-image, .mm-editor-map-art { max-width: 390px; margin: 0 auto 22px; }
+.mm-header .mm-back { background: white; color: #2563eb; }
+.mm-header .mm-logo { background: none; border: 0; color: #2563eb; font-size: 18px; font-weight: bold; padding: 4px 0; }
+.mm-map-title { margin: 0 0 18px; font-size: 28px; text-align: center; overflow-wrap: anywhere; }
 .mm-world-map { display: block; width: 100%; height: auto; }
-.mm-panel { border-top: 1px solid #888; padding-top: 15px; }
-.mm-panel h2 { margin: 0 0 20px; font-size: 19px; }
-.mm-panel h3 { margin: 0 0 8px; font-size: 16px; }
-.mm-panel p { font-size: 14px; line-height: 1.5; }
+.mm-panel-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+.mm-map-image { min-width: 0; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
+.mm-panel { min-width: 0; padding: 18px; border: 1px solid #ddd; border-radius: 12px; overflow-wrap: anywhere; }
+.mm-panel h2 { margin: 0 0 18px; font-size: 21px; }
+.mm-panel h3 { margin: 16px 0 8px; font-size: 16px; }
+.mm-panel p, .mm-panel li { font-size: 14px; line-height: 1.5; }
 .mm-panel a { color: #2563eb; font-size: 14px; }
 .mm-style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.mm-style-grid button { min-width: 0; padding: 8px; background: #f2f2f2; font-size: 13px; }
+.mm-style-grid button { min-width: 0; padding: 8px; background: white; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; }
 .mm-style-grid button.selected { outline: 2px solid #2563eb; background: #eaf1ff; }
-.mm-style-grid svg { margin-bottom: 7px; }
+.mm-style-grid svg { margin-bottom: 7px; border-radius: 4px; }
 .mm-edit-form label { display: block; margin-bottom: 5px; font-size: 14px; }
-.mm-edit-form input { display: block; width: 100%; margin-bottom: 18px; padding: 9px; border: 1px solid #888; border-radius: 0; font: 14px Arial, sans-serif; }
-.mm-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 25px; }
-.mm-actions button { min-width: 110px; font-size: 14px; }
+.mm-edit-form input { display: block; width: 100%; margin-bottom: 16px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
+.mm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.mm-actions button { min-width: 80px; font-size: 14px; }
+.mm-actions button:not(:last-child) { background: white; color: #2563eb; }
 .mm-error { color: #b91c1c; }
 .mm-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .mm-shell :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-@media (max-width: 450px) {
-  .mm-content { padding: 12px 15px 30px; }
-  .mm-actions button { flex: 1; }
+
+@media (max-width: 720px) {
+  .mm-content { padding: 16px 16px 28px; }
+  .mm-map-title { font-size: 23px; }
+  .mm-panel-layout { grid-template-columns: 1fr; gap: 16px; }
+  .mm-header { margin-bottom: 18px; }
 }

@@ -9,7 +9,6 @@ import countries from './map-editor/countries-110m.json'
 import api from './api'
 import { exportPng } from './map-editor/exportMap'
 import './Map-Editor.css'
-import BackArrow from './BackArrow'
 
 export default function MapEditor({ onRenameMap }) {
   const navigate = useNavigate()
@@ -112,10 +111,9 @@ export default function MapEditor({ onRenameMap }) {
 
 
   return (
-    <div className="mm-shell">
-      <BackArrow/>
+    <div className="mm-shell mm-editor">
       <main className="mm-content">
-        <EditorHeader />
+        <EditorHeader backTo="/MyMaps" backLabel="My Maps" />
         {saveError && <p role="alert">Could not save map: {saveError}</p>}
 
         <div className="mm-editor-title-row">
@@ -192,7 +190,7 @@ export default function MapEditor({ onRenameMap }) {
         {message && (
           <p className="mm-editor-notice" role="status">
             {message}
-            <button onClick={() => setMessage('')}>×</button>
+            <button type="button" aria-label="Dismiss message" onClick={() => setMessage('')}>×</button>
           </p>
         )}
       </main>

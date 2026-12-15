@@ -10,7 +10,8 @@ const menu = {
     { label: 'New Map', path: '/home' },
     { label: 'My Maps', path: '/MyMaps' },
     { label: 'Sign Out', path: '/login' },
-  ],
+    { label: 'Shared Maps', path: '/SharedMaps' }
+  ]
 }
 
 export default function addHomeRoutes(app) {

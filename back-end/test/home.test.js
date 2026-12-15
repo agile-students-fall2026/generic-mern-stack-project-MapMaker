@@ -70,7 +70,7 @@ describe('Home Page and Menu', () => {
     const response = await get('/api/menu')
     const labels = response.data.links.map(link => link.label)
 
-    expect(response.data.links).to.have.length(3)
+    expect(response.data.links).to.have.length(4)
     expect(labels).to.include('My Maps')
   })
 

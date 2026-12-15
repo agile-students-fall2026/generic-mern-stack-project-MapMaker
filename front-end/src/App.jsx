@@ -1,6 +1,13 @@
-
 import { useEffect, useState } from 'react'
-import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Link,
+  Navigate,
+  useNavigate,
+  useLocation
+} from 'react-router-dom'
 import './App.css'
 import MyMaps from './MyMaps'
 import MapEditor from './Map-Editor'
@@ -14,7 +21,7 @@ import EditorWorkspace from './map-editor/EditorWorkspace'
 import { StylePage, EditTextPage, SourcesPage } from './map-editor/EditorScreens'
 import { ForgotPassword, ResetPassword } from './PasswordReset'
 
-function AuthPage({ isRegister, onLogin }) {
+function AuthPage({ isRegister, onLogin, sessionExpired }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -113,6 +120,12 @@ function AuthPage({ isRegister, onLogin }) {
           </p>
         )}
 
+        {sessionExpired && !isRegister && !error && !submitting && (
+          <p className="auth-error" role="alert">
+            Your session expired. Please sign in again.
+          </p>
+        )}
+
         {!isRegister && (
           <p>
             <Link to="/forgot-password">Forgot password?</Link>
@@ -153,7 +166,11 @@ function MapRoutes({
   return (
     <>
       <Routes location={backgroundLocation || location}>
-        <Route path="/home" element={<Home onCreateMap={createMap} />} />
+        <Route
+          path="/home"
+          element={<Home onCreateMap={createMap} />}
+        />
+
         <Route
           path="/search"
           element={
@@ -163,7 +180,12 @@ function MapRoutes({
             />
           }
         />
-        <Route path="/menu" element={<Menu onLogout={onLogout} />} />
+
+        <Route
+          path="/menu"
+          element={<Menu onLogout={onLogout} />}
+        />
+
         <Route
           path="/MyMaps"
           element={
@@ -177,17 +199,40 @@ function MapRoutes({
             />
           }
         />
+
         <Route element={<EditorWorkspace />}>
           <Route path="/chat" element={<AiChat />} />
-          <Route path="/Map-Editor" element={<MapEditor onRenameMap={renameMap} />} />
+
+          <Route
+            path="/Map-Editor"
+            element={<MapEditor onRenameMap={renameMap} />}
+          />
+
           <Route path="/style" element={<StylePage />} />
-          <Route path="/edit-text" element={<EditTextPage onRenameMap={renameMap} />} />
+
+          <Route
+            path="/edit-text"
+            element={<EditTextPage onRenameMap={renameMap} />}
+          />
+
           <Route path="/source" element={<SourcesPage />} />
           <Route path="/sources" element={<SourcesPage />} />
         </Route>
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="*" element={<Navigate to="/home" replace />} />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
+
+        <Route
+          path="*"
+          element={<Navigate to="/home" replace />}
+        />
       </Routes>
 
       {backgroundLocation && (
@@ -223,7 +268,9 @@ function SignedInApp({ onLogout }) {
   async function createMap(name) {
     const map = await api('/maps', {
       method: 'POST',
-      body: { name: name.trim() || 'Untitled Map' }
+      body: {
+        name: name.trim() || 'Untitled Map'
+      }
     })
 
     setMaps((existing) => [map, ...existing])
@@ -250,13 +297,17 @@ function SignedInApp({ onLogout }) {
 
     setMaps((existing) =>
       existing.map((map) =>
-        map.number === number ? { ...map, name } : map
+        map.number === number
+          ? { ...map, name }
+          : map
       )
     )
   }
 
   async function deleteMap(number) {
-    await api('/maps/' + number, { method: 'DELETE' })
+    await api('/maps/' + number, {
+      method: 'DELETE'
+    })
 
     setMaps((existing) =>
       existing.filter((map) => map.number !== number)
@@ -280,7 +331,9 @@ function SignedInApp({ onLogout }) {
 
     setMaps((existing) =>
       existing.map((map) =>
-        map.number === number ? updatedMap : map
+        map.number === number
+          ? updatedMap
+          : map
       )
     )
 
@@ -306,17 +359,24 @@ function SignedInApp({ onLogout }) {
 
 function App() {
   const [user, setUser] = useState(undefined)
+  const [sessionExpired, setSessionExpired] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
-    const expireSession = () => setUser(null)
+
+    const expireSession = () => {
+      setSessionExpired(true)
+      setUser(null)
+    }
 
     window.addEventListener('session-expired', expireSession)
 
     api('/auth/me', { signal: controller.signal })
       .then(setUser)
       .catch(() => {
-        if (!controller.signal.aborted) setUser(null)
+        if (!controller.signal.aborted) {
+          setUser(null)
+        }
       })
 
     return () => {
@@ -325,38 +385,75 @@ function App() {
     }
   }, [])
 
-  if (user === undefined) return <p>Loading...</p>
+  function handleLogin(nextUser) {
+    setSessionExpired(false)
+    setUser(nextUser)
+  }
+
+  function handleLogout() {
+    setSessionExpired(false)
+    setUser(null)
+  }
+
+  if (user === undefined) {
+    return <p>Loading...</p>
+  }
 
   return (
     <Router>
       {user ? (
         <SignedInApp
           key={user.id}
-          onLogout={() => setUser(null)}
+          onLogout={handleLogout}
         />
       ) : (
         <Routes>
           <Route
             path="/"
-            element={<AuthPage isRegister={false} onLogin={setUser} />}
+            element={
+              <AuthPage
+                isRegister={false}
+                onLogin={handleLogin}
+                sessionExpired={sessionExpired}
+              />
+            }
           />
+
           <Route
             path="/login"
-            element={<AuthPage isRegister={false} onLogin={setUser} />}
+            element={
+              <AuthPage
+                isRegister={false}
+                onLogin={handleLogin}
+                sessionExpired={sessionExpired}
+              />
+            }
           />
+
           <Route
             path="/register"
-            element={<AuthPage isRegister={true} onLogin={setUser} />}
+            element={
+              <AuthPage
+                isRegister={true}
+                onLogin={handleLogin}
+              />
+            }
           />
+
           <Route
             path="/forgot-password"
             element={<ForgotPassword />}
           />
+
           <Route
             path="/reset-password"
             element={<ResetPassword />}
           />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+
+          <Route
+            path="*"
+            element={<Navigate to="/login" replace />}
+          />
         </Routes>
       )}
     </Router>

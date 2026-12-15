@@ -1,14 +1,5 @@
 import { askClaude, keepMapCountries, listCountries } from './countries.js'
 
-const chat = {
-  greeting: 'Hi! Tell me what you want to change on your map.',
-  suggestions: [
-    'Make it green',
-    'Make it pink',
-    'Title: My Trip',
-  ],
-}
-
 function changeInstructions(countryList, selected) {
   let current = 'none'
   if (selected.length > 0) {
@@ -26,7 +17,6 @@ function changeInstructions(countryList, selected) {
 export default function addChatRoutes(app, mapCountries, anthropic) {
   const countryList = listCountries(mapCountries)
 
-  app.get('/api/chat', (req, res) => res.json(chat))
   app.post('/api/chat', async (req, res) => {
     const message = typeof req.body?.message === 'string' ? req.body.message.trim() : ''
     if (!message) return res.status(400).json({ error: 'Enter a message.' })

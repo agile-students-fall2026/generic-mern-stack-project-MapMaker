@@ -18,15 +18,6 @@ describe('AI Chat', () => {
     server.close(done)
   })
 
-  async function get(path) {
-    const response = await fetch(url + path, { headers: { Cookie: cookie } })
-
-    return {
-      status: response.status,
-      data: await response.json()
-    }
-  }
-
   async function post(path, data) {
     const response = await fetch(url + path, {
       method: 'POST',
@@ -39,20 +30,6 @@ describe('AI Chat', () => {
       data: await response.json()
     }
   }
-
-  it('returns a greeting for the chat page', async () => {
-    const response = await get('/api/chat')
-
-    expect(response.status).to.equal(200)
-    expect(response.data.greeting).to.include('Hi')
-  })
-
-  it('returns chat suggestions', async () => {
-    const response = await get('/api/chat')
-
-    expect(response.data.suggestions).to.be.an('array')
-    expect(response.data.suggestions.length).to.be.greaterThan(0)
-  })
 
   it('says AI answers are turned off when there is no API key', async () => {
     const response = await post('/api/chat', { message: 'Add all of South America' })
@@ -160,5 +137,32 @@ describe('AI Chat with Claude', () => {
     expect(response.status).to.equal(200)
     expect(response.data.reply).to.include('declined')
     expect(response.data.selectedCountries).to.deep.equal(['FRA'])
+  })
+
+  it('returns a 502 error when Claude does not answer', async () => {
+    fakeReply = () => {
+      throw new Error('network error')
+    }
+
+    const response = await send('Add France', [])
+
+    expect(response.status).to.equal(502)
+    expect(response.data.error).to.equal('The AI did not answer. Please try again.')
+  })
+
+  it('only sends countries that are on the map to Claude', async () => {
+    fakeReply = () => textReply('{"answer": "Done.", "countries": []}')
+
+    await send('Add Spain', ['FRA', 'XYZ', 'FRA'])
+
+    expect(lastRequest.system).to.include('right now are: FRA.')
+  })
+
+  it('tells Claude when no countries are highlighted', async () => {
+    fakeReply = () => textReply('{"answer": "Done.", "countries": []}')
+
+    await send('Add Spain', 'FRA')
+
+    expect(lastRequest.system).to.include('right now are: none.')
   })
 })

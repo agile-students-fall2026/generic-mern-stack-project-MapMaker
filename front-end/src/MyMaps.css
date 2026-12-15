@@ -1,78 +1,156 @@
-
-
 .my-maps {
   min-height: 100vh;
   width: 100%;
-  max-width: 650px;
+  max-width: 920px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
   align-items: center;
   background: white;
-  padding: 20px;
+  padding: 24px;
   margin: 0 auto;
   box-sizing: border-box;
 }
 
-.my-maps header{
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
+/* Header */
 
+.my-maps header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  padding-bottom: 14px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e5e7eb;
 }
-.my-maps header h2 {
-  color: #2563eb;
-  font-size: 24px;
-  margin: 0;
+
+.my-maps .Back-arrow {
+  position: static;
+  justify-self: start;
+  min-width: 42px;
+  min-height: 42px;
+  font-size: 20px;
 }
+
+.my-maps .my-maps-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.my-maps .my-maps-menu {
+  justify-self: end;
+}
+
+.my-maps h1 {
+  margin-bottom: 24px;
+}
+
+/* Map cards */
+
 .my-maps .map-list {
   width: 100%;
-  display: grid; 
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); 
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.my-maps .map-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .my-maps .map-card {
-  display: flex;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  display: block; 
-  text-align: left; 
-  min-width: 0; 
-  overflow-wrap: anywhere;
+  display: block;
+  flex: 1;
   width: 100%;
+  min-width: 0;
+  padding: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: white;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.my-maps .map-item { min-width: 0; }
-.my-maps .delete-map { background: none; color: #555; padding: 7px 2px; font-size: 12px; }
-.my-maps .delete-map:hover { background: none; color: #b42318; text-decoration: underline; }
-.my-maps .duplicate-map { background: none; color: #555; padding: 7px 2px; font-size: 12px; }
-.my-maps .duplicate-map:hover { background: none; color: #2563eb; text-decoration: underline; }
-.my-maps .share-map { background: none; color: #555; padding: 7px 2px; font-size: 12px; }
-.my-maps .share-map:hover { background: none; color: #2563eb; text-decoration: underline; }
+.my-maps .map-card:hover {
+  background: white;
+  border-color: #93c5fd;
+  box-shadow: 0 3px 12px rgba(37, 99, 235, 0.08);
+}
 
+.my-maps .map-picture {
+  overflow: hidden;
+  border-radius: 6px;
+}
 
-
-.map-name p { 
-   margin: 8px 0 0;
- }
-
-
+.my-maps .map-picture img,
+.my-maps .map-picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 840 / 450;
+  object-fit: contain;
+  background: #e1e8f1;
+}
 
 .my-maps .map-name {
   color: #333;
   font-size: 14px;
 }
 
+.my-maps .map-name p {
+  margin: 8px 0 0;
+  min-height: 2.8em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Map action buttons */
+
+.my-maps .map-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.my-maps .map-actions button {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 3px;
+  background: white;
+  border: 1px solid #dbe3ef;
+  border-radius: 6px;
+  color: #2563eb;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.my-maps .map-actions button:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.my-maps .map-actions .delete-map {
+  color: #b42318;
+}
+
+.my-maps .map-actions .delete-map:hover {
+  background: #fef2f2;
+  color: #b42318;
+}
+
+/* Create map form */
 
 .my-maps .create-new-map {
   display: flex;
-  width:100%;
+  width: 100%;
   gap: 10px;
-  margin-top:20px;
-
+  margin-top: 24px;
 }
+
 .my-maps .create-new-map input {
   flex: 1;
   min-width: 0;
@@ -101,4 +179,31 @@
   background-color: #1d4ed8;
 }
 
-.map-picture img, .map-picture svg { display: block; width: 100%; height: auto; aspect-ratio: 840 / 450; object-fit: contain; background: #e1e8f1; }
+.my-maps .browse-samples {
+  margin-top: 12px;
+}
+
+.my-maps .map-card:focus-visible,
+.my-maps .map-actions button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 740px) {
+  .my-maps .map-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 470px) {
+  .my-maps {
+    padding: 16px;
+  }
+
+  .my-maps .map-list {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

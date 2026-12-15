@@ -122,9 +122,6 @@ export default function MapEditor({ onRenameMap }) {
 
         <div className="mm-editor-title-row">
           <h1 className="mm-map-title">{map.title}</h1>
-          <button type="button" onClick={() => navigate('/edit-text')}>
-            Edit
-          </button>
         </div>
 
         {map.subtitle && <p className="mm-map-subtitle">{map.subtitle}</p>}

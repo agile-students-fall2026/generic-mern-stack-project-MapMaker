@@ -13,9 +13,13 @@ export function useFakeMaps() {
 
   function matches(map, filter) {
     for (const key in filter) {
-      if (map[key] !== filter[key]) {
-        return false
-      }
+      if (Array.isArray(map[key]) && !Array.isArray(filter[key])) {
+            if (!map[key].includes(filter[key])) {
+                return false
+            }
+        } else if (map[key] !== filter[key]) {
+            return false
+        }
     }
 
     return true

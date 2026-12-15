@@ -32,6 +32,19 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex'), anthropic
   addChatRoutes(app, countries.features, anthropic)
   addCountryRoutes(app, countries.features, anthropic, persistAnswer)
   const findMap = (req) => Map.findOne({ id: req.params.id, ownerId: req.user.id })
+  const findAccessibleMap = (req) => {
+  if (/^[a-f0-9]{24}$/i.test(req.params.id)) {
+    return Map.findOne({
+      _id: req.params.id,
+      $or: [
+        { ownerId: req.user.id },
+        { collaborators: req.user.email }
+      ]
+    })
+  }
+
+  return findMap(req)
+}
   const nextNumber = async (ownerId) => {
     const maps = await Map.find({ ownerId })
     let highest = 0
@@ -41,6 +54,13 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex'), anthropic
     return highest + 1
   }
   app.get('/api/maps', async (req, res) => res.json(await Map.find({ ownerId: req.user.id })))
+  
+  app.get('/api/maps/shared', async (req, res) => {
+    const maps = await Map.find({
+        collaborators: req.user.email
+    })
+    res.json(maps)
+})
 
   app.post('/api/maps', async (req, res) => {
     const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 80) : ''
@@ -71,12 +91,12 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex'), anthropic
     res.status(201).json(map)
   })
   app.get('/api/maps/:id', async(req, res) => {
-    const map = await findMap(req)
+    const map = await findAccessibleMap(req)
     return map ? res.json(map) : res.status(404).json({ error: 'Map not found.' })
   })
 
   app.get('/api/maps/:id/sources', async(req, res) => {
-    const map = await findMap(req)
+    const map = await findAccessibleMap(req)
     if (!map) return res.status(404).json({ error: 'Map not found.' })
     if (map.asset) return res.json({
       title: map.asset.title, provider: map.asset.provider, creator: map.asset.author,
@@ -113,7 +133,7 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex'), anthropic
   })
 
    async function updateMap(req, res) {
-    const map = await findMap(req)
+    const map = await findAccessibleMap(req)
     if (!map) return res.status(404).json({ error: 'Map not found.' })
     const changes = req.body || {}
     const title = changes.title ?? changes.name

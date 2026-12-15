@@ -20,9 +20,9 @@ describe('MapMaker Express API', () => {
     await new Promise((resolve) => server.close(resolve))
   })
 
-  async function request(path, method = 'GET', body) {
+  async function request(path, method = 'GET', body,sessionCookie = cookie) {
     const response = await fetch(base + path, {
-      method, headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      method, headers: { 'Content-Type': 'application/json', Cookie: sessionCookie },
       body: body && JSON.stringify(body),
     })
     return { status: response.status, data: response.status === 204 ? null : await response.json() }
@@ -211,4 +211,45 @@ describe('MapMaker Express API', () => {
     await Map.create({ number: 41, id: '41', ownerId: me.data.id, name: 'Saved earlier' })
     expect((await request('/api/maps', 'POST', { name: 'Next map' })).data.id).to.equal('42')
   })
+  it('retrieves maps shared with the authenticated user', async () => {
+    const recipientEmail = 'recipient@example.com'
+    const recipientCookie = await registerUser(base, recipientEmail)
+    const unrelatedCookie = await registerUser(base, 'unrelated@example.com')
+
+    const created = await request('/api/maps', 'POST', {
+        name: 'Shared retrieval map'
+    })
+
+    expect(created.status).to.equal(201)
+
+    const shared = await request(
+        '/api/maps/' + created.data.id + '/share',
+        'POST',
+        { email: recipientEmail }
+    )
+
+    expect(shared.status).to.equal(200)
+
+    const received = await request(
+        '/api/maps/shared', 'GET', undefined, recipientCookie
+    )
+
+    expect(received.status).to.equal(200)
+    expect(received.data).to.have.length(1)
+    expect(received.data[0].name).to.equal('Shared retrieval map')
+
+    const owned = await request(
+        '/api/maps', 'GET', undefined, recipientCookie
+    )
+
+    expect(owned.data).to.deep.equal([])
+
+    const unrelated = await request(
+        '/api/maps/shared', 'GET', undefined, unrelatedCookie
+    )
+
+    expect(unrelated.status).to.equal(200)
+    expect(unrelated.data).to.deep.equal([])
 })
+})
+

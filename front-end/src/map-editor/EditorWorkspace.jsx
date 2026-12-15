@@ -11,6 +11,7 @@ export default function EditorWorkspace() {
     if (
       from === '/home' ||
       from === '/MyMaps' ||
+      from === '/SharedMaps' ||
       from === '/search' ||
       (typeof from === 'string' && from.startsWith('/search?'))
     ) {
@@ -26,7 +27,7 @@ export default function EditorWorkspace() {
   )
   const { map, openMap } = useEditor()
   const urlId = new URLSearchParams(location.search).get('map')
-  const selectedId = location.state?.map?.id ?? location.state?.map?.number
+  const selectedId = location.state?.map?._id ?? location.state?.map?.id ?? location.state?.map?.number
   const id = urlId || String(selectedId ?? (map.id === 'demo-world' ? '' : map.id))
   const [loaded, setLoaded] = useState(null)
 

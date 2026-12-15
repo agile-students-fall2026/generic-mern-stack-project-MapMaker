@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom'
 import './App.css'
 import MyMaps from './MyMaps'
+import SharedMaps from './SharedMaps'
 import MapEditor from './Map-Editor'
 import Home from './Home'
 import Menu from './Menu'
@@ -152,6 +153,7 @@ function AuthPage({ isRegister, onLogin, sessionExpired }) {
 
 function MapRoutes({
   maps,
+  sharedMaps,
   createMap,
   chooseMap,
   renameMap,
@@ -159,6 +161,7 @@ function MapRoutes({
   duplicateMap,
   shareMap,
   mapError,
+  sharedMapError,
   onLogout
 }) {
   const location = useLocation()
@@ -197,6 +200,15 @@ function MapRoutes({
               onDuplicateMap={duplicateMap}
               onshareMap={shareMap}
               mapError={mapError}
+            />
+          }
+        />
+        <Route
+          path="/SharedMaps"
+          element={
+            <SharedMaps
+              maps={sharedMaps}
+              mapError={sharedMapError}
             />
           }
         />
@@ -251,6 +263,8 @@ function MapRoutes({
 function SignedInApp({ onLogout }) {
   const [maps, setMaps] = useState([])
   const [mapError, setMapError] = useState('')
+  const [sharedMaps, setSharedMaps] = useState([])
+  const [sharedMapError, setSharedMapError] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -265,6 +279,20 @@ function SignedInApp({ onLogout }) {
 
     return () => controller.abort()
   }, [])
+
+  useEffect(() => {
+  const controller = new AbortController()
+
+  api('/maps/shared', { signal: controller.signal })
+    .then(setSharedMaps)
+    .catch((err) => {
+      if (!controller.signal.aborted) {
+        setSharedMapError(err.message)
+      }
+    })
+
+  return () => controller.abort()
+}, [])
 
   async function createMap(name) {
     const map = await api('/maps', {
@@ -352,6 +380,8 @@ function SignedInApp({ onLogout }) {
         duplicateMap={duplicateMap}
         shareMap={shareMap}
         mapError={mapError}
+        sharedMaps={sharedMaps}
+        sharedMapError={sharedMapError}
         onLogout={onLogout}
       />
     </EditorProvider>

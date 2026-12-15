@@ -5,52 +5,88 @@ import './Menu.css'
 import api from './api'
 
 function Menu({ onLogout }) {
-    const navigate = useNavigate()
-    const location = useLocation()
-    const closeMenu = () => navigate(location.state?.backgroundLocation ? -1 : '/home', { replace: !location.state?.backgroundLocation })
-    const [menu, setMenu] = useState({ user: '', links: [] })
-    const [error, setError] = useState('')
+  const navigate = useNavigate()
+  const location = useLocation()
 
-    useEffect(() => {
-        const controller = new AbortController()
-        api('/menu', { signal: controller.signal }).then(setMenu).catch((err) => {
-            if (!controller.signal.aborted) setError(err.message)
-        })
-        return () => controller.abort()
-    }, [])
+  const closeMenu = () =>
+    navigate(
+      location.state?.backgroundLocation ? -1 : '/home',
+      { replace: !location.state?.backgroundLocation }
+    )
 
-    async function openLink(link) {
-        if (link.path !== '/login') return navigate(link.path, { replace: true })
-        try {
-            await api('/auth/logout', { method: 'POST' })
-        } catch (err) {
-            if (err.status !== 401) {
-                setError(err.message)
-                return
-            }
+  const [menu, setMenu] = useState({ user: '', links: [] })
+  const [error, setError] = useState('')
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    api('/menu', { signal: controller.signal })
+      .then(setMenu)
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setError(err.message)
         }
-        onLogout()
-        navigate('/login', { replace: true })
+      })
+
+    return () => controller.abort()
+  }, [])
+
+  async function openLink(link) {
+    if (loggingOut) return
+
+    if (link.path !== '/login') {
+      navigate(link.path, { replace: true })
+      return
     }
 
-    return (
-        <div className="menu-overlay">
-            <div className="menu-panel">
-                <button className="close-button" onClick={closeMenu}>
-                    Close
-                </button>
+    setError('')
+    setLoggingOut(true)
 
-                <p className="menu-user">{menu.user}</p>
+    try {
+      await api('/auth/logout', { method: 'POST' })
+    } catch (err) {
+      if (err.status !== 401) {
+        setError(err.message || 'Unable to sign out. Please try again.')
+        setLoggingOut(false)
+        return
+      }
+    }
 
-                {menu.links.map((link) => (
-                    <button className="menu-link" key={link.path} onClick={() => openLink(link)}>
-                        {link.label}
-                    </button>
-                ))}
-                {error && <p role="alert">{error}</p>}
-            </div>
-        </div>
-    )
+    onLogout()
+    navigate('/login', { replace: true })
+  }
+
+  return (
+    <div className="menu-overlay">
+      <div className="menu-panel" aria-busy={loggingOut}>
+        <button
+          className="close-button"
+          onClick={closeMenu}
+          disabled={loggingOut}
+        >
+          Close
+        </button>
+
+        <p className="menu-user">{menu.user}</p>
+
+        {menu.links.map((link) => (
+          <button
+            className="menu-link"
+            key={link.path}
+            disabled={loggingOut}
+            onClick={() => openLink(link)}
+          >
+            {link.path === '/login' && loggingOut
+              ? 'Signing out...'
+              : link.label}
+          </button>
+        ))}
+
+        {error && <p role="alert">{error}</p>}
+      </div>
+    </div>
+  )
 }
 
 export default Menu

@@ -129,6 +129,25 @@ describe('Country answers from Claude', () => {
     expect(response.data.description).to.include('declined')
     expect(response.data.selectedCountries).to.deep.equal([])
   })
+
+  it('returns a 502 error when Claude does not answer', async () => {
+    fakeReply = () => {
+      throw new Error('network error')
+    }
+
+    const response = await ask('Which countries drive on the left?')
+
+    expect(response.status).to.equal(502)
+    expect(response.data.error).to.equal('The AI did not answer. Please try again.')
+  })
+
+  it('returns a 502 error when the Claude reply is not JSON', async () => {
+    fakeReply = () => textReply('Sorry, I am not sure.')
+
+    const response = await ask('Which countries drive on the left?')
+
+    expect(response.status).to.equal(502)
+  })
 })
 
 describe('Saving country answers', () => {

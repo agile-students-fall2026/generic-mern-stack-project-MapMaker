@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useOutletContext } from 'react-router-dom'
 import MapPreview from './map-editor/MapPreview'
 import MapImage from './map-editor/MapImage'
 import { EditorHeader } from './map-editor/EditorScreens'
@@ -28,6 +28,13 @@ export default function MapEditor({ onRenameMap }) {
   useEffect(() => {
     return () => request.current?.abort()
   }, [])
+  const { returnTo, searchFrom } = useOutletContext()
+
+  const backLabel = returnTo.startsWith('/search')
+    ? 'Search'
+    : returnTo === '/home'
+      ? 'Home'
+      : 'My Maps'
 
   function toggleCountry(id) {
     const selected = map.selectedCountries
@@ -117,7 +124,17 @@ export default function MapEditor({ onRenameMap }) {
   return (
     <div className="mm-shell mm-editor">
       <main className="mm-content">
-        <EditorHeader backTo="/MyMaps" backLabel="My Maps" />
+        
+        <EditorHeader
+          backTo={returnTo}
+          backLabel={backLabel}
+          backState={
+            returnTo.startsWith('/search') && searchFrom
+              ? { from: searchFrom }
+              : undefined
+          }
+        />
+
         {saveError && <p role="alert">Could not save map: {saveError}</p>}
 
         <div className="mm-editor-title-row">
@@ -180,7 +197,7 @@ export default function MapEditor({ onRenameMap }) {
           </label>
           <input
             id="mm-instruction"
-            placeholder="Tell MapMaker what to change..."
+            placeholder="Tell the AI what to change..."
             value={instruction}
             onChange={(event) => setInstruction(event.target.value)}
             maxLength={140}

@@ -6,16 +6,27 @@ import { STYLES, IMAGE_STYLES } from './editorData'
 import { useEditor } from './editorContext'
 import api from '../api'
 import './EditorScreens.css'
+import BrandLogo from '../BrandLogo'
 
-export function EditorHeader({ backTo, backLabel }) {
+export function EditorHeader({ backTo, backLabel, backState }) {
   const navigate = useNavigate()
   const location = useLocation()
+
   return (
-    <header className="mm-header">
+    <header className="mm-header brand-header">
       <div className="mm-header-start">
-        {backTo && <button className="mm-back" onClick={() => navigate(backTo)}>← {backLabel}</button>}
-        <button className="mm-logo" onClick={() => navigate('/home')}>MapMaker</button>
+        {backTo && (
+          <button
+            className="mm-back"
+            onClick={() => navigate(backTo, { state: backState })}
+          >
+            ← {backLabel}
+          </button>
+        )}
       </div>
+
+      <BrandLogo />
+
       <button onClick={() => navigate('/menu', {
         state: { backgroundLocation: location }
       })}>

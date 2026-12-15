@@ -8,6 +8,7 @@ import { askCountries } from './map-editor/mapCatalog'
 import { buildCountryPreview } from './map-editor/countryPreview'
 import countries from './map-editor/countries-110m.json'
 import './AiChat.css'
+import BrandLogo from './BrandLogo'
 
 const suggestions = [
     'Which countries drive on the left?',
@@ -96,9 +97,20 @@ function AiChat(){
 
     return(
         <div className="ai-chat">
-            <header>
-                <img className="logo" src="https://cdn-icons-png.flaticon.com/512/4746/4746231.png" alt="MapMaker Logo" onClick={()=>navigate("/home")} />
-                <button onClick={()=>navigate("/menu", { state: { backgroundLocation: location } })}>Menu</button>
+            
+            <header className="brand-header">
+            <span aria-hidden="true" />
+            <BrandLogo />
+            <button
+                type="button"
+                onClick={() =>
+                navigate('/menu', {
+                    state: { backgroundLocation: location }
+                })
+                }
+            >
+                Menu
+            </button>
             </header>
 
             <h1>{map.title}</h1>

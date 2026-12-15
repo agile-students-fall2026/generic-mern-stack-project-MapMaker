@@ -20,6 +20,7 @@ import EditorProvider from './map-editor/EditorProvider'
 import EditorWorkspace from './map-editor/EditorWorkspace'
 import { StylePage, EditTextPage, SourcesPage } from './map-editor/EditorScreens'
 import { ForgotPassword, ResetPassword } from './PasswordReset'
+import BrandLogo from './BrandLogo'
 
 function AuthPage({ isRegister, onLogin, sessionExpired }) {
   const navigate = useNavigate()
@@ -51,7 +52,7 @@ function AuthPage({ isRegister, onLogin, sessionExpired }) {
   return (
     <div className="page">
       <div className="form-box">
-        <h1>MapMaker</h1>
+        <BrandLogo to="/login" />
 
         <p className="tagline">
           Create, customize, and share your maps.

@@ -4,6 +4,7 @@ import { askCountries, cleanMapQuery, searchMaps } from './map-editor/mapCatalog
 import MapPreview from './map-editor/MapPreview'
 import './MapSearch.css'
 import BackArrow from './BackArrow'
+import BrandLogo from './BrandLogo'
 
 const EXAMPLES = ['North America', 'South America', 'Europe', 'Asia', 'Africa', 'Oceania']
 
@@ -63,14 +64,20 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
     event.preventDefault()
     const value = cleanMapQuery(input)
     if (value === query) setRefresh((n) => n + 1)
-    else setParams(value ? { q: value } : {})
+    else setParams(value ? { q: value } : {}, { state: location.state })
   }
 
   async function openMap(template) {
     setSelecting(true)
     try {
       const map = await onChooseMap(template)
-      navigate('/Map-Editor', { state: { map } })
+      navigate('/Map-Editor', {
+        state: {
+          map,
+          from: `${location.pathname}${location.search}`,
+          searchFrom: location.state?.from
+        }
+      })
     } catch (err) {
       setError(err.message)
       setSelecting(false)
@@ -81,7 +88,13 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
     setSelecting(true)
     try {
       const map = await onCreateMap('Untitled Map')
-      navigate('/Map-Editor', { state: { map } })
+      navigate('/Map-Editor', {
+        state: {
+          map,
+          from: `${location.pathname}${location.search}`,
+          searchFrom: location.state?.from
+        }
+      })
     } catch (err) {
       setError(err.message)
       setSelecting(false)
@@ -90,10 +103,20 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
 
   return (
     <main className="map-search">
-      <header>
-        <BackArrow />
-        <button onClick={() => navigate('/menu', { state: { backgroundLocation: location } })}>Menu</button>
+      <header className="brand-header">
+        <BackArrow
+          previous={location.state?.from === '/MyMaps'
+            ? '/MyMaps'
+            : '/home'}
+        />
+        <BrandLogo />
+        <button onClick={() => navigate('/menu', {
+          state: { backgroundLocation: location }
+        })}>
+          Menu
+        </button>
       </header>
+
       <h1>Choose a map</h1>
       <form className="map-search-form" onSubmit={search}>
         <input aria-label="Search maps" value={input} placeholder="Search maps or ask a country question" onChange={(event) => setInput(event.target.value)} />
@@ -104,7 +127,7 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
           <button key={example} onClick={() => {
             setInput(example)
             if (query === example) setRefresh((n) => n + 1)
-            else setParams({ q: example })
+            else setParams({ q: example }, { state: location.state })
           }}>{example}</button>
         ))}
       </div>
@@ -118,19 +141,19 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
       {answerMessage && <p className="map-search-hint" role="status">{answerMessage}</p>}
       {!loading && !error && !results.length && !answer && !answerMessage && <p>No sample maps match. Try a region above or start with a blank map.</p>}
       {answer && (
-          <article className="map-search-card map-search-answer">
-            <div className="map-search-preview">
-              <MapPreview selectedCountries={answer.selectedCountries} />
-            </div>
-            <div className="map-search-details">
-              <span className="map-search-label">AI-generated map</span>
-              <h2>{answer.title}</h2>
-              <p>{answer.description}</p>
-              <p className="map-search-hint">{answer.selectedCountries.length} countries highlighted</p>
-              {!answer.answerId && <p role="alert">This answer could not be saved. Try the search again to create a map from it.</p>}
-              <button disabled={selecting || !answer.answerId} onClick={() => openMap(answer)}>Use this map</button>
-            </div>
-          </article>
+        <article className="map-search-card map-search-answer">
+          <div className="map-search-preview">
+            <MapPreview selectedCountries={answer.selectedCountries} />
+          </div>
+          <div className="map-search-details">
+            <span className="map-search-label">AI-generated map</span>
+            <h2>{answer.title}</h2>
+            <p>{answer.description}</p>
+            <p className="map-search-hint">{answer.selectedCountries.length} countries highlighted</p>
+            {!answer.answerId && <p role="alert">This answer could not be saved. Try the search again to create a map from it.</p>}
+            <button disabled={selecting || !answer.answerId} onClick={() => openMap(answer)}>Use this map</button>
+          </div>
+        </article>
       )}
       {!loading && results.length > 0 && <h2 className="map-search-section-title">Sample maps</h2>}
       <div className="map-search-results">

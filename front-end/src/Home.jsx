@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import api from './api'
 import './Home.css'
+import BrandLogo from './BrandLogo'
 
 function Home({ onCreateMap }) {
   const navigate = useNavigate()
@@ -23,24 +24,24 @@ function Home({ onCreateMap }) {
   async function blankMap() {
     try {
       const map = await onCreateMap('Untitled Map')
-      navigate('/Map-Editor', { state: { map } })
+      navigate('/Map-Editor', {
+        state: { map, from: '/home' }
+      })
     } catch (err) { setError(err.message) }
   }
 
   return (
     <div className="home">
-      <header>
-        <img
-          className="logo"
-          src="https://cdn-icons-png.flaticon.com/512/4746/4746231.png"
-          alt="MapMaker logo"
-        />
-        <button onClick={() => navigate("/menu", {
-          state: { backgroundLocation: location }
-        })}>
-          Menu
-        </button>
-      </header>
+      
+    <header className="brand-header">
+      <span aria-hidden="true" />
+      <BrandLogo />
+      <button onClick={() => navigate('/menu', {
+        state: { backgroundLocation: location }
+      })}>
+        Menu
+      </button>
+    </header>
 
       <h1>Describe Your Map</h1>
 

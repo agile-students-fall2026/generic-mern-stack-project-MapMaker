@@ -138,4 +138,31 @@ describe('AI Chat with Claude', () => {
     expect(response.data.reply).to.include('declined')
     expect(response.data.selectedCountries).to.deep.equal(['FRA'])
   })
+
+  it('returns a 502 error when Claude does not answer', async () => {
+    fakeReply = () => {
+      throw new Error('network error')
+    }
+
+    const response = await send('Add France', [])
+
+    expect(response.status).to.equal(502)
+    expect(response.data.error).to.equal('The AI did not answer. Please try again.')
+  })
+
+  it('only sends countries that are on the map to Claude', async () => {
+    fakeReply = () => textReply('{"answer": "Done.", "countries": []}')
+
+    await send('Add Spain', ['FRA', 'XYZ', 'FRA'])
+
+    expect(lastRequest.system).to.include('right now are: FRA.')
+  })
+
+  it('tells Claude when no countries are highlighted', async () => {
+    fakeReply = () => textReply('{"answer": "Done.", "countries": []}')
+
+    await send('Add Spain', 'FRA')
+
+    expect(lastRequest.system).to.include('right now are: none.')
+  })
 })

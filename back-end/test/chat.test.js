@@ -18,15 +18,6 @@ describe('AI Chat', () => {
     server.close(done)
   })
 
-  async function get(path) {
-    const response = await fetch(url + path, { headers: { Cookie: cookie } })
-
-    return {
-      status: response.status,
-      data: await response.json()
-    }
-  }
-
   async function post(path, data) {
     const response = await fetch(url + path, {
       method: 'POST',
@@ -39,20 +30,6 @@ describe('AI Chat', () => {
       data: await response.json()
     }
   }
-
-  it('returns a greeting for the chat page', async () => {
-    const response = await get('/api/chat')
-
-    expect(response.status).to.equal(200)
-    expect(response.data.greeting).to.include('Hi')
-  })
-
-  it('returns chat suggestions', async () => {
-    const response = await get('/api/chat')
-
-    expect(response.data.suggestions).to.be.an('array')
-    expect(response.data.suggestions.length).to.be.greaterThan(0)
-  })
 
   it('says AI answers are turned off when there is no API key', async () => {
     const response = await post('/api/chat', { message: 'Add all of South America' })

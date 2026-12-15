@@ -1,0 +1,78 @@
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  border-radius: 8px;
+}
+
+.brand-logo img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.brand-logo:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.brand-header,
+.home header.brand-header,
+.my-maps header.brand-header,
+.map-search header.brand-header,
+.ai-chat header.brand-header,
+.mm-header.brand-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.brand-header > :first-child {
+  justify-self: start;
+}
+
+.brand-header > .brand-logo {
+  justify-self: center;
+}
+
+.brand-header > :last-child {
+  justify-self: end;
+}
+
+.form-box > .brand-logo {
+  margin: 0 auto 8px;
+}
+
+
+.brand-logo {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-logo img {
+  width: 36px;
+  height: 36px;
+}
+
+.brand-logo span {
+  color: #2563eb;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.brand-logo:hover {
+  text-decoration: none;
+}

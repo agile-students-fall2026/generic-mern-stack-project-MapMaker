@@ -5,6 +5,25 @@ import { useEditor } from './editorContext'
 export default function EditorWorkspace() {
   const location = useLocation()
   const navigate = useNavigate()
+  const [returnTo] = useState(() => {
+    const from = location.state?.from
+
+    if (
+      from === '/home' ||
+      from === '/MyMaps' ||
+      from === '/search' ||
+      (typeof from === 'string' && from.startsWith('/search?'))
+    ) {
+      return from
+    }
+
+    return '/MyMaps'
+  })
+  const [searchFrom] = useState(() =>
+    location.state?.searchFrom === '/MyMaps'
+      ? '/MyMaps'
+      : null
+  )
   const { map, openMap } = useEditor()
   const urlId = new URLSearchParams(location.search).get('map')
   const selectedId = location.state?.map?.id ?? location.state?.map?.number
@@ -38,5 +57,5 @@ export default function EditorWorkspace() {
       <Link to="/MyMaps">Back to My Maps</Link>
     </div>
   )
-  return <Outlet />
+  return <Outlet context={{ returnTo, searchFrom }} />
 }

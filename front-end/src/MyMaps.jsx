@@ -1,185 +1,179 @@
-
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import './MyMaps.css'
-import BackArrow from './BackArrow'
+import BrandLogo from './BrandLogo'
 import MapPreview from './map-editor/MapPreview'
 
 function MyMaps({
-  maps,
-  onCreateMap,
-  onDeleteMap,
-  onDuplicateMap,
-  onshareMap,
-  mapError
+    maps,
+    onCreateMap,
+    onDeleteMap,
+    onDuplicateMap,
+    onshareMap,
+    mapError
 }) {
-  const [newMap, setNewMap] = useState('')
-  const [error, setError] = useState('')
-  const [message, setMessage] = useState('')
+    const [newMap, setNewMap] = useState('')
+    const [error, setError] = useState('')
+    const [message, setMessage] = useState('')
 
-  const navigate = useNavigate()
-  const location = useLocation()
+    const navigate = useNavigate()
+    const location = useLocation()
 
-  async function createNewMap(event) {
-    event.preventDefault()
-    if (newMap.trim() === '') return
+    async function createNewMap(event) {
+        event.preventDefault()
+        if (newMap.trim() === '') return
 
-    try {
-      const map = await onCreateMap(newMap)
-      setNewMap('')
-      navigate('/Map-Editor', { state: { map } })
-    } catch (err) {
-      setError(err.message)
+        try {
+            const map = await onCreateMap(newMap)
+            setNewMap('')
+            navigate('/Map-Editor', { state: { map, from: '/MyMaps' } })
+        } catch (err) {
+            setError(err.message)
+        }
     }
-  }
 
-  async function deleteMap(map) {
-    if (!window.confirm(`Delete "${map.name}"?`)) return
+    async function deleteMap(map) {
+        if (!window.confirm(`Delete "${map.name}"?`)) return
 
-    try {
-      await onDeleteMap(map.number)
-    } catch (err) {
-      setError(err.message)
+        try {
+            await onDeleteMap(map.number)
+        } catch (err) {
+            setError(err.message)
+        }
     }
-  }
 
-  async function duplicateMap(map) {
-    try {
-      await onDuplicateMap(map.number)
-    } catch (err) {
-      setError(err.message)
+    async function duplicateMap(map) {
+        try {
+            await onDuplicateMap(map.number)
+        } catch (err) {
+            setError(err.message)
+        }
     }
-  }
 
-  async function shareMap(map) {
-    const email = window.prompt('Enter collaborator email:')
-    if (!email || email.trim() === '') return
+    async function shareMap(map) {
+        const email = window.prompt('Enter collaborator email:')
+        if (!email || email.trim() === '') return
 
-    try {
-      await onshareMap(map.number, email)
-      setError('')
-      setMessage('Collaborator saved for this demo.')
-    } catch (err) {
-      setError(err.message)
-      setMessage('')
+        try {
+            await onshareMap(map.number, email)
+            setError('')
+            setMessage('Collaborator saved for this demo.')
+        } catch (err) {
+            setError(err.message)
+            setMessage('')
+        }
     }
-  }
 
-  return (
-    <div className="my-maps">
-      <header>
-        <BackArrow previous="/home" />
+    return (
+        <div className="my-maps">
+            <header className="brand-header">
+                <span aria-hidden="true" />
+                <BrandLogo />
+                <button
+                    type="button"
+                    className="my-maps-menu"
+                    onClick={() =>
+                        navigate('/menu', {
+                            state: { backgroundLocation: location }
+                        })
+                    }
+                >
+                    Menu
+                </button>
+            </header>
 
-        <img
-          className="my-maps-logo"
-          src="https://cdn-icons-png.flaticon.com/512/4746/4746231.png"
-          alt="MapMaker logo"
-        />
+            <h1>My Maps</h1>
 
-        <button
-          className="my-maps-menu"
-          onClick={() =>
-            navigate('/menu', {
-              state: { backgroundLocation: location }
-            })
-          }
-        >
-          Menu
-        </button>
-      </header>
+            {mapError && (
+                <p role="alert">Could not load maps: {mapError}</p>
+            )}
 
-      <h1>My Maps</h1>
+            {maps.length === 0 && !mapError && (
+                <p>No maps yet. Create one below or browse sample maps.</p>
+            )}
 
-      {mapError && (
-        <p role="alert">Could not load maps: {mapError}</p>
-      )}
+            <div className="map-list">
+                {maps.map((map) => (
+                    <div className="map-item" key={map.number}>
+                        <button
+                            type="button"
+                            className="map-card"
+                            onClick={() =>
+                                navigate('/Map-Editor', {
+                                    state: { map, from: '/MyMaps' }
+                                })
+                            }
+                        >
+                            <div className="map-picture">
+                                {map.asset ? (
+                                    <img
+                                        src={map.asset.thumbnail || map.asset.url}
+                                        alt={map.asset.title || 'Map preview'}
+                                    />
+                                ) : (
+                                    <MapPreview
+                                        styleId={map.styleId}
+                                        selectedCountries={map.selectedCountries}
+                                    />
+                                )}
+                            </div>
 
-      {maps.length === 0 && !mapError && (
-        <p>No maps yet. Create one below or browse sample maps.</p>
-      )}
+                            <div className="map-name">
+                                <p>{map.name}</p>
+                            </div>
+                        </button>
 
-      <div className="map-list">
-        {maps.map((map) => (
-          <div className="map-item" key={map.number}>
-            <button
-              type="button"
-              className="map-card"
-              onClick={() =>
-                navigate('/Map-Editor', {
-                  state: { map }
-                })
-              }
-            >
-              <div className="map-picture">
-                {map.asset ? (
-                  <img
-                    src={map.asset.thumbnail || map.asset.url}
-                    alt={map.asset.title || 'Map preview'}
-                  />
-                ) : (
-                  <MapPreview
-                    styleId={map.styleId}
-                    selectedCountries={map.selectedCountries}
-                  />
-                )}
-              </div>
+                        <div className="map-actions">
+                            <button
+                                type="button"
+                                className="delete-map"
+                                onClick={() => deleteMap(map)}
+                            >
+                                Delete
+                            </button>
 
-              <div className="map-name">
-                <p>{map.name}</p>
-              </div>
-            </button>
+                            <button
+                                type="button"
+                                className="duplicate-map"
+                                onClick={() => duplicateMap(map)}
+                            >
+                                Duplicate
+                            </button>
 
-            <div className="map-actions">
-              <button
-                type="button"
-                className="delete-map"
-                onClick={() => deleteMap(map)}
-              >
-                Delete
-              </button>
-
-              <button
-                type="button"
-                className="duplicate-map"
-                onClick={() => duplicateMap(map)}
-              >
-                Duplicate
-              </button>
-
-              <button
-                type="button"
-                className="share-map"
-                onClick={() => shareMap(map)}
-              >
-                Share
-              </button>
+                            <button
+                                type="button"
+                                className="share-map"
+                                onClick={() => shareMap(map)}
+                            >
+                                Share
+                            </button>
+                        </div>
+                    </div>
+                ))}
             </div>
-          </div>
-        ))}
-      </div>
 
-      <form className="create-new-map" onSubmit={createNewMap}>
-        <input
-          type="text"
-          placeholder="Create a New Map"
-          value={newMap}
-          onChange={(event) => setNewMap(event.target.value)}
-        />
+            <form className="create-new-map" onSubmit={createNewMap}>
+                <input
+                    type="text"
+                    placeholder="Create a New Map"
+                    value={newMap}
+                    onChange={(event) => setNewMap(event.target.value)}
+                />
 
-        <button type="submit">Create</button>
-      </form>
+                <button type="submit">Create</button>
+            </form>
 
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+            {error && <p role="alert">{error}</p>}
+            {message && <p role="status">{message}</p>}
 
-      <button
-        className="browse-samples"
-        onClick={() => navigate('/search')}
-      >
-        Browse sample maps
-      </button>
-    </div>
-  )
+            <button
+                className="browse-samples"
+                onClick={() => navigate('/search', { state: { from: '/MyMaps' } })}
+            >
+                Browse sample maps
+            </button>
+        </div>
+    )
 }
 
 export default MyMaps

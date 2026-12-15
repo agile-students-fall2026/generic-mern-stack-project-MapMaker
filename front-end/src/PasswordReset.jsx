@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import './App.css'
+import BrandLogo from './BrandLogo'
 
 export function ForgotPassword() {
   const [email, setEmail] = useState('')
@@ -42,7 +43,7 @@ export function ForgotPassword() {
   return (
     <div className="page">
       <div className="form-box">
-        <h1>MapMaker</h1>
+        <BrandLogo to="/login" />
         <h2>Forgot Password?</h2>
 
         <p>Enter your email to reset your password.</p>
@@ -144,7 +145,7 @@ export function ResetPassword() {
   return (
     <div className="page">
       <div className="form-box">
-        <h1>MapMaker</h1>
+        <BrandLogo to="/login" />
         <h2>Create New Password</h2>
 
         {!token && (

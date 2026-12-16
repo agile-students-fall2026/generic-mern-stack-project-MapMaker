@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import Map from '../models/MapModel.js'
 
 // Map tests that store data in memory to enable running without MongoDB
@@ -13,6 +14,10 @@ export function useFakeMaps() {
 
   function matches(map, filter) {
     for (const key in filter) {
+      if (key === '$or') {
+        if (!filter[key].some(condition => matches(map, condition))) return false
+        continue
+      }
       if (Array.isArray(map[key]) && !Array.isArray(filter[key])) {
             if (!map[key].includes(filter[key])) {
                 return false
@@ -36,7 +41,7 @@ export function useFakeMaps() {
   }
 
   Map.create = async (data) => {
-    const map = { collaborators: [], ...data }
+    const map = { _id: randomBytes(12).toString('hex'), collaborators: [], ...data }
 
     map.save = async () => map
     map.toObject = () => JSON.parse(JSON.stringify(map))

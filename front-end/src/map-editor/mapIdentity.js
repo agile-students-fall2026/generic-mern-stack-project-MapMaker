@@ -3,6 +3,8 @@ export function getMapId(map) {
   return String(map?._id ?? map?.id ?? map?.number ?? '')
 }
 
+export const mapKey = getMapId
+
 export function resolveEditorMapId(search, selectedMap, currentMap) {
   const urlId = new URLSearchParams(search).get('map')
   const id = urlId || getMapId(selectedMap) || getMapId(currentMap)

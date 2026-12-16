@@ -10,6 +10,7 @@ const validPasswordLength = (password) => password.length >= 8 && Buffer.byteLen
 export default function addAuthRoutes(app, jwtSecret) {
   const store = createUserStore()
   const resetTokens = new Map()
+  const resetting = new Set()
   const secret = new TextEncoder().encode(jwtSecret)
   const cookie = {
     httpOnly: true,
@@ -136,6 +137,10 @@ export default function addAuthRoutes(app, jwtSecret) {
       })
     }
 
+    if (Buffer.byteLength(password, 'utf8') > 72) {
+      return res.status(401).json({ message: 'Incorrect email or password.' })
+    }
+
     try {
       const user = await store.findByEmail(email.trim().toLowerCase())
       const validPassword = user
@@ -182,6 +187,9 @@ export default function addAuthRoutes(app, jwtSecret) {
       const user = await store.findByEmail(email.trim().toLowerCase())
 
       if (user) {
+        for (const [key, value] of resetTokens) {
+          if (Date.now() > value.expires) resetTokens.delete(key)
+        }
         const token = randomBytes(32).toString('hex')
         const tokenHash = createHash('sha256')
           .update(token)
@@ -232,6 +240,12 @@ export default function addAuthRoutes(app, jwtSecret) {
       })
     }
 
+    // Claim the account before any await so overlapping requests cannot reset it twice.
+    if (resetting.has(reset.email)) {
+      return res.status(400).json({ message: 'Reset link is invalid or expired.' })
+    }
+    resetting.add(reset.email)
+
     try {
       const user = await store.findByEmail(reset.email)
 
@@ -258,6 +272,8 @@ export default function addAuthRoutes(app, jwtSecret) {
       })
     } catch (error) {
       return next(error)
+    } finally {
+      resetting.delete(reset.email)
     }
   })
 

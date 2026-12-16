@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { geoGraticule10, geoNaturalEarth1, geoPath } from 'd3-geo'
 import countries from './countries-110m.json'
 import { STYLES } from './editorData'
-import { clampOffset, clampZoom } from './mapView.js'
+import { clampOffset, clampZoom, mapTouchAction } from './mapView.js'
 
 const W = 840, H = 450
 const projection = geoNaturalEarth1().fitExtent([[10, 18], [830, 432]], countries)
@@ -56,6 +56,7 @@ export default function MapPreview({ styleId, selectedCountries = [], interactiv
 
   const svg = (
     <svg ref={svgRef} className="mm-world-map" viewBox={`0 0 ${W} ${H}`} xmlns="http://www.w3.org/2000/svg"
+      style={interactive ? { touchAction: mapTouchAction(view.zoom) } : undefined}
       role={interactive ? 'group' : 'img'} aria-label={interactive ? 'Interactive world map: select a country' : 'World map'}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerLeave={(event) => { if (!dragged.current) stopDrag(event) }}
       onPointerUp={stopDrag} onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}>

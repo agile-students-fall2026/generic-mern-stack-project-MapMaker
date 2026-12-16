@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   BrowserRouter as Router,
   Routes,
@@ -17,7 +17,9 @@ import Menu from './Menu'
 import AiChat from './AiChat'
 import MapSearch from './MapSearch'
 import api from './api'
+import { mapKey } from './map-editor/mapIdentity'
 import EditorProvider from './map-editor/EditorProvider'
+import { replaceSavedMap } from './map-editor/editorData'
 import EditorWorkspace from './map-editor/EditorWorkspace'
 import { renameMapInList } from './map-editor/mapIdentity'
 import { StylePage, EditTextPage, SourcesPage } from './map-editor/EditorScreens'
@@ -295,6 +297,11 @@ function SignedInApp({ onLogout }) {
   return () => controller.abort()
 }, [])
 
+  const onMapSaved = useCallback((saved) => {
+    setMaps((existing) => replaceSavedMap(existing, saved))
+    setSharedMaps((existing) => replaceSavedMap(existing, saved))
+  }, [])
+
   async function createMap(name) {
     const map = await api('/maps', {
       method: 'POST',
@@ -331,27 +338,28 @@ function SignedInApp({ onLogout }) {
     }
     if (!Number.isSafeInteger(number)) return
 
+    // Saved maps use their unique id and the successful save response instead.
     setMaps((existing) =>
       existing.map((map) =>
-        map.number === number
+        !map._id && map.number === number
           ? { ...map, name }
           : map
       )
     )
   }
 
-  async function deleteMap(number) {
-    await api('/maps/' + number, {
+  async function deleteMap(id) {
+    await api('/maps/' + encodeURIComponent(id), {
       method: 'DELETE'
     })
 
     setMaps((existing) =>
-      existing.filter((map) => map.number !== number)
+      existing.filter((map) => mapKey(map) !== id)
     )
   }
 
-  async function duplicateMap(number) {
-    const map = await api('/maps/' + number + '/duplicate', {
+  async function duplicateMap(id) {
+    const map = await api('/maps/' + encodeURIComponent(id) + '/duplicate', {
       method: 'POST'
     })
 
@@ -359,15 +367,15 @@ function SignedInApp({ onLogout }) {
     return map
   }
 
-  async function shareMap(number, email) {
-    const updatedMap = await api('/maps/' + number + '/share', {
+  async function shareMap(id, email) {
+    const updatedMap = await api('/maps/' + encodeURIComponent(id) + '/share', {
       method: 'POST',
       body: { email }
     })
 
     setMaps((existing) =>
       existing.map((map) =>
-        map.number === number
+        mapKey(map) === id
           ? updatedMap
           : map
       )
@@ -377,7 +385,7 @@ function SignedInApp({ onLogout }) {
   }
 
   return (
-    <EditorProvider>
+    <EditorProvider onMapSaved={onMapSaved}>
       <MapRoutes
         maps={maps}
         createMap={createMap}

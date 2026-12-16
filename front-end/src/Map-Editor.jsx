@@ -9,6 +9,7 @@ import { getMapId } from './map-editor/mapIdentity'
 import countries from './map-editor/countries-110m.json'
 import api from './api'
 import { exportPng } from './map-editor/exportMap'
+import ExportDialog from './map-editor/ExportDialog'
 import './Map-Editor.css'
 
 export default function MapEditor({ onRenameMap }) {
@@ -215,45 +216,15 @@ export default function MapEditor({ onRenameMap }) {
       </main>
 
       {exportOpen && (
-        <div className="mm-export-backdrop">
-          <div
-            className="mm-export-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="export-title"
-          >
-            <div className="mm-export-heading">
-              <h2 id="export-title">Export Map</h2>
-              <button
-                type="button"
-                onClick={() => setExportOpen(false)}
-                aria-label="Close export"
-                disabled={exporting}
-              >
-                X
-              </button>
-            </div>
-
-            <label htmlFor="export-resolution">PNG resolution:</label>
-
-            <select id="export-resolution" value={exportScale} disabled={exporting}
-              onChange={(event) => setExportScale(Number(event.target.value))}>
-              <option value={1}>Standard (1400 × 900)</option>
-              <option value={2}>High resolution (2800 × 1800)</option>
-            </select>
-            {map.asset && exportScale === 2 && <p>Image detail depends on the original image resolution.</p>}
-            {exportError && <p className="mm-error" role="alert">{exportError}</p>}
-
-            <div className="mm-export-actions">
-              <button disabled={exporting} onClick={() => setExportOpen(false)}>
-                Cancel
-              </button>
-              <button disabled={exporting} onClick={download}>
-                {exporting ? 'Exporting...' : 'Download'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ExportDialog
+          scale={exportScale}
+          onScaleChange={setExportScale}
+          hasAsset={Boolean(map.asset)}
+          error={exportError}
+          exporting={exporting}
+          onClose={() => setExportOpen(false)}
+          onDownload={download}
+        />
       )}
     </div>
   )

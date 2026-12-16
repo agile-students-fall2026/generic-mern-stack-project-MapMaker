@@ -4,14 +4,17 @@ import { DEFAULT_MAP, getMapFor } from './editorData'
 import api from '../api'
 import { createSaveQueue } from './saveQueue.js'
 
-export default function EditorProvider({ children }) {
+export default function EditorProvider({ children, onMapSaved }) {
   const [map, setMap] = useState(DEFAULT_MAP)
   const [saveError, setSaveError] = useState('')
   const currentId = useRef('demo-world')
   const version = useRef(0)
   const saves = useRef(null)
   if (saves.current == null) {
-    saves.current = createSaveQueue((id, changes) => api('/maps/' + id, { method: 'POST', body: changes }))
+    saves.current = createSaveQueue(async (id, changes) => {
+      const saved = await api('/maps/' + encodeURIComponent(id), { method: 'POST', body: changes })
+      onMapSaved?.(saved)
+    })
   }
 
   const updateMap = useCallback((changes) => {

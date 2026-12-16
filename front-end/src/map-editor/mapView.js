@@ -10,3 +10,8 @@ export function clampOffset(offset, zoom, width, height) {
     y: limitY ? Math.max(-limitY, Math.min(limitY, offset.y)) : 0,
   }
 }
+
+// Let a swipe scroll the page until the map can actually be panned.
+export function mapTouchAction(zoom, interactive = true) {
+  return interactive && zoom > 1 ? 'none' : 'pan-y pinch-zoom'
+}

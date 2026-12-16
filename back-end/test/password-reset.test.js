@@ -200,6 +200,26 @@ describe('Password Reset', () => {
     expect(secondReset.status).to.equal(400)
   })
 
+  for (const differentTokens of [false, true]) {
+    it('only accepts one overlapping reset ' + (differentTokens ? 'with different tokens' : 'with the same token'), async () => {
+      const email = 'race-' + differentTokens + '@example.com'
+      expect((await post('/api/register', {
+        username: 'Reset User', email, password: 'oldpassword123'
+      })).status).to.equal(201)
+      const firstToken = await getResetToken(email)
+      const secondToken = differentTokens ? await getResetToken(email) : firstToken
+      const passwords = ['newpassword123', 'anotherpassword123']
+      const results = await Promise.all([
+        post('/api/reset-password', { token: firstToken, newPassword: passwords[0] }),
+        post('/api/reset-password', { token: secondToken, newPassword: passwords[1] })
+      ])
+      expect(results.map(result => result.status).sort()).to.deep.equal([200, 400])
+      const winningPassword = passwords[results.findIndex(result => result.status === 200)]
+      expect((await post('/api/login', { email, password: winningPassword })).status).to.equal(200)
+      expect((await post('/api/login', { email, password: passwords.find(password => password !== winningPassword) })).status).to.equal(401)
+    })
+  }
+
   it('invalidates the old login session after a password reset', async () => {
     const email = `session-${Date.now()}@example.com`
 

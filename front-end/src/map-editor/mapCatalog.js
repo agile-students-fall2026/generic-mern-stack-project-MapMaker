@@ -1,9 +1,17 @@
-import api from '../api'
+import api from '../api.js'
+
+export const SAMPLE_REGIONS = ['North America', 'South America', 'Europe', 'Asia', 'Africa', 'Oceania']
+
+export function isSampleRegion(query) {
+  const normalized = query.trim().replace(/\s+/g, ' ').toLowerCase()
+  return SAMPLE_REGIONS.some(region => region.toLowerCase() === normalized)
+}
 
 export function cleanMapQuery(text) {
   return text.trim()
-    .replace(/^(?:please\s+)?(?:can you\s+)?(?:generate|create|make|find|show|give me)\s+(?:me\s+)?(?:a\s+)?(?:historical\s+)?map\s*(?:of|showing|depicting|for)?\s*/i, '')
+    .replace(/^(?:please\s+)?(?:can you\s+)?(?:generate|create|make|find|show|give me)\s+(?:me\s+)?(?:a\s+)?(?:historical\s+)?map\b\s*(?:(?:of|showing|depicting|for)\b)?\s*/i, '')
     .replace(/^(?:map\s+of\s+|a\s+map\s+of\s+)/i, '')
+    .trim()
     .slice(0, 140)
 }
 

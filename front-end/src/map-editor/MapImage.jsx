@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { clampOffset, clampZoom } from './mapView.js'
+import { clampOffset, clampZoom, mapTouchAction } from './mapView.js'
 
 export default function MapImage({ asset, filter = 'none', interactive = false, imgRef }) {
   const [zoom, setZoom] = useState(1)
@@ -33,7 +33,7 @@ export default function MapImage({ asset, filter = 'none', interactive = false, 
 
   return (
     <div className="mm-image-map">
-      <div ref={viewport} className="mm-image-viewport" onPointerDown={pointerDown} onPointerMove={pointerMove}
+      <div ref={viewport} className="mm-image-viewport" style={{ touchAction: mapTouchAction(zoom, interactive) }} onPointerDown={pointerDown} onPointerMove={pointerMove}
         onPointerUp={stopDrag} onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}>
         <img ref={imgRef} crossOrigin="anonymous" src={asset.url || asset.thumbnail} draggable={false}
           alt={asset.title || 'Selected historical map'}

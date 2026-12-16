@@ -206,10 +206,60 @@ describe('MapMaker Express API', () => {
     expect((await request('/api/maps/missing/share', 'POST', collaborator)).status).to.equal(404)
   })
 
-  it('continues map numbers after maps already saved in the database', async () => {
+  it('uses unique map ids for owner actions, including when two maps share a legacy number', async () => {
     const me = await request('/api/auth/me')
+    const first = await Map.create({ number: 100, id: '100', ownerId: me.data.id, name: 'First' })
+    const second = await Map.create({ number: 100, id: '100', ownerId: me.data.id, name: 'Second' })
+    const path = '/api/maps/' + second._id
+    expect((await request(path)).data.name).to.equal('Second')
+    const recipientCookie = await registerUser(base, 'canonical-collaborator@example.com')
+    const shared = await request(path + '/share', 'POST', { email: 'canonical-collaborator@example.com' })
+    expect(shared.status).to.equal(200)
+    expect((await request(path, 'GET', undefined, recipientCookie)).data.name).to.equal('Second')
+    for (const [suffix, method, body] of [
+      ['/share', 'POST', { email: 'other@example.com' }], ['/duplicate', 'POST'], ['', 'DELETE']
+    ]) {
+      expect((await request(path + suffix, method, body, recipientCookie)).status).to.equal(404)
+    }
+    const copy = await request(path + '/duplicate', 'POST')
+    expect(copy.status).to.equal(201)
+    expect(copy.data.name).to.equal('Second (copy)')
+    expect(copy.data._id).not.to.equal(second._id)
+    expect(copy.data.collaborators).to.deep.equal([])
+    expect((await request(path, 'DELETE')).status).to.equal(204)
+    expect((await request('/api/maps/' + first._id)).data.name).to.equal('First')
+  })
+
+  it('assigns distinct numbers to simultaneous map creations', async () => {
+    const originalCreate = Map.create
+    // Simulate an asynchronous database write so parallel requests can read the same list.
+    Map.create = async (data) => {
+      await new Promise(resolve => setTimeout(resolve, 30))
+      return originalCreate(data)
+    }
+    try {
+      const results = await Promise.all(Array.from({ length: 5 }, (_, i) =>
+        request('/api/maps', 'POST', { name: 'Parallel ' + i })))
+      expect(results.every(result => result.status === 201)).to.equal(true)
+      expect(new Set(results.map(result => result.data.number)).size).to.equal(5)
+    } finally {
+      Map.create = originalCreate
+    }
+  })
+
+  it('keeps a duplicate title within the same length limit as other map titles', async () => {
+    const created = await request('/api/maps', 'POST', { name: 'x'.repeat(80) })
+    const copy = await request('/api/maps/' + created.data.id + '/duplicate', 'POST')
+    expect(copy.status).to.equal(201)
+    expect(copy.data.title).to.have.length(80)
+    expect(copy.data.title).to.match(/ \(copy\)$/)
+  })
+
+  it('continues map numbers after maps already saved in the database', async () => {
+    const existingCookie = await registerUser(base, 'existing-maps@example.com')
+    const me = await request('/api/auth/me', 'GET', undefined, existingCookie)
     await Map.create({ number: 41, id: '41', ownerId: me.data.id, name: 'Saved earlier' })
-    expect((await request('/api/maps', 'POST', { name: 'Next map' })).data.id).to.equal('42')
+    expect((await request('/api/maps', 'POST', { name: 'Next map' }, existingCookie)).data.id).to.equal('42')
   })
   it('retrieves maps shared with the authenticated user', async () => {
     const recipientEmail = 'recipient@example.com'

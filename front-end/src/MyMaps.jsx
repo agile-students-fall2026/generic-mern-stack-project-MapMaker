@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import './MyMaps.css'
 import BrandLogo from './BrandLogo'
 import MapPreview from './map-editor/MapPreview'
+import { mapKey } from './map-editor/mapIdentity'
 
 function MyMaps({
     maps,
@@ -36,7 +37,7 @@ function MyMaps({
         if (!window.confirm(`Delete "${map.name}"?`)) return
 
         try {
-            await onDeleteMap(map.number)
+            await onDeleteMap(mapKey(map))
         } catch (err) {
             setError(err.message)
         }
@@ -44,7 +45,7 @@ function MyMaps({
 
     async function duplicateMap(map) {
         try {
-            await onDuplicateMap(map.number)
+            await onDuplicateMap(mapKey(map))
         } catch (err) {
             setError(err.message)
         }
@@ -60,7 +61,7 @@ function MyMaps({
 }
 
         try {
-            await onshareMap(map.number, email)
+            await onshareMap(mapKey(map), email)
             setError('')
             setMessage('Map Shared Successfully')
         } catch (err) {
@@ -107,7 +108,7 @@ function MyMaps({
 
             <div className="map-list">
                 {maps.map((map) => (
-                    <div className="map-item" key={map.number}>
+                    <div className="map-item" key={mapKey(map)}>
                         <button
                             type="button"
                             className="view-collaborators"

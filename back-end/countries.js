@@ -59,9 +59,19 @@ export async function askClaude(anthropic, instructions, question) {
     return null
   }
 
+  if (response.stop_reason !== 'end_turn') {
+    throw new Error('The AI reply was incomplete.')
+  }
+
   for (const block of response.content) {
     if (block.type === 'text') {
-      return JSON.parse(block.text)
+      const reply = JSON.parse(block.text)
+      if (!reply || typeof reply.answer !== 'string' || !reply.answer.trim()
+        || !Array.isArray(reply.countries) || !reply.countries.every(code => typeof code === 'string')
+        || Object.keys(reply).some(key => key !== 'answer' && key !== 'countries')) {
+        throw new Error('The AI reply did not match the expected format.')
+      }
+      return reply
     }
   }
 

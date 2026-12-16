@@ -34,6 +34,8 @@ Directions for how to contribute to this project
 
 ## Setup and Testing
 
+The back end needs a `back-end/.env` file with `JWT_SECRET` and `MONGODB_URI` before `npm start` works. If you were given a `.env` file, save it as `back-end/.env` and skip the `node -e` line below.
+
 Use Node.js 20.19+ or 22.12+ (or newer). Run these commands in two terminals:
 
 **Backend (Express):**
@@ -55,7 +57,7 @@ npm run dev
 
 Open the address shown by Vite (normally `http://localhost:5173`). Vite forwards `/api` requests to Express on port 3001. You can also run `npm run build` in `front-end` and open `http://localhost:3001` to view the production build served by Express.
 
-Registration and login use Express routes `/api/register` and `/api/login`. They issue a signed JWT in an HTTP-only cookie that expires after one hour. All other application API routes require a valid session, and users can only access their own maps. Signing out or resetting a password invalidates all existing tokens for that account.
+Registration and login use Express routes `/api/register` and `/api/login`. They issue a signed JWT in an HTTP-only cookie that expires after one hour. All other application API routes require a valid session, and users can only access their own maps and maps shared with their email. Signing out or resetting a password invalidates all existing tokens for that account.
 
 The secret-generation command creates a private `back-end/.env` file. Run it only once (it refuses to overwrite an existing file). For an existing `.env`, add a random `JWT_SECRET` instead. Never commit the secret. Set `NODE_ENV=production` when deploying over HTTPS so session cookies are Secure.
 

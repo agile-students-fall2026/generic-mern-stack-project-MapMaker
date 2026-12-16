@@ -70,6 +70,17 @@ describe('Authentication Validation', () => {
     expect((await post('/api/register', { ...multibyte, password: '\u00e9'.repeat(36) })).status).to.equal(201)
   })
 
+  it('does not accept a password with extra bytes after the bcrypt limit', async () => {
+    for (const [email, password] of [
+      ['ascii-login@example.com', 'x'.repeat(72)],
+      ['unicode-login@example.com', 'é'.repeat(36)]
+    ]) {
+      expect((await post('/api/register', { username: 'Student', email, password })).status).to.equal(201)
+      expect((await post('/api/login', { email, password: password + 'z' })).status).to.equal(401)
+      expect((await post('/api/login', { email, password })).status).to.equal(200)
+    }
+  })
+
   it('treats email addresses as case insensitive', async () => {
     const user = {
       username: 'Student',

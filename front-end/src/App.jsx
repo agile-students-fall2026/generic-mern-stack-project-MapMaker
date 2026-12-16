@@ -21,6 +21,7 @@ import { mapKey } from './map-editor/mapIdentity'
 import EditorProvider from './map-editor/EditorProvider'
 import { replaceSavedMap } from './map-editor/editorData'
 import EditorWorkspace from './map-editor/EditorWorkspace'
+import { renameMapInList } from './map-editor/mapIdentity'
 import { StylePage, EditTextPage, SourcesPage } from './map-editor/EditorScreens'
 import { ForgotPassword, ResetPassword } from './PasswordReset'
 import BrandLogo from './BrandLogo'
@@ -329,6 +330,12 @@ function SignedInApp({ onLogout }) {
   }
 
   function renameMap(number, name) {
+    // Editors pass a unique database ID, not an account-local map number.
+    if (typeof number === 'string') {
+      setMaps(existing => renameMapInList(existing, number, name))
+      setSharedMaps(existing => renameMapInList(existing, number, name))
+      return
+    }
     if (!Number.isSafeInteger(number)) return
 
     // Saved maps use their unique id and the successful save response instead.

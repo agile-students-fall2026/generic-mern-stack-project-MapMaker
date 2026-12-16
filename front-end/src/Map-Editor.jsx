@@ -5,6 +5,7 @@ import MapImage from './map-editor/MapImage'
 import { EditorHeader } from './map-editor/EditorScreens'
 import { STYLES, IMAGE_STYLES } from './map-editor/editorData'
 import { useEditor } from './map-editor/editorContext'
+import { getMapId } from './map-editor/mapIdentity'
 import countries from './map-editor/countries-110m.json'
 import api from './api'
 import { exportPng } from './map-editor/exportMap'
@@ -57,7 +58,7 @@ export default function MapEditor({ onRenameMap }) {
     if (title) {
       const newTitle = title[1].trim().slice(0, 80)
       updateMap({ title: newTitle })
-      onRenameMap?.(Number(map.id), newTitle)
+      onRenameMap?.(getMapId(map), newTitle)
     }
     else if (/^(normal|revert|reset|original)(\s+(style|colou?rs|appearance))?$/i.test(command)) {
       updateMap(map.asset ? { imageStyle: 'original' } : { styleId: 'atlas' })

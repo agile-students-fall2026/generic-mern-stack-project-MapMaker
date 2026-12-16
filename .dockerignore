@@ -1,0 +1,6 @@
+**/node_modules
+front-end/dist
+**/.env
+.git
+*.png
+ux-design

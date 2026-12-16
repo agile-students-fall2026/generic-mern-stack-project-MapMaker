@@ -19,5 +19,5 @@ jobs:
           script: |
             set -e
             cd ~/generic-mern-stack-project-MapMaker && git pull
-            cd front-end && npm install && npm run build
-            cd ../back-end && npm install --omit=dev && pm2 restart mapmaker
+            docker compose up -d --build
+            docker image prune -f

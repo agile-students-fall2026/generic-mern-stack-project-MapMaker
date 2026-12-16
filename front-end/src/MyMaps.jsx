@@ -63,6 +63,14 @@ function MyMaps({
             setMessage('')
         }
     }
+    function viewCollaborators(map) {
+    if (!map.collaborators?.length) {
+        window.alert('No collaborators yet.')
+        return
+    }
+
+    window.alert(map.collaborators.join('\n'))
+}
 
     return (
         <div className="my-maps">
@@ -97,6 +105,14 @@ function MyMaps({
                     <div className="map-item" key={map.number}>
                         <button
                             type="button"
+                            className="view-collaborators"
+                            onClick={() => viewCollaborators(map)}
+                        >
+                        👥 Collaborators
+                        </button>
+                        
+                        <button
+                            type="button"
                             className="map-card"
                             onClick={() =>
                                 navigate('/Map-Editor', {
@@ -122,6 +138,7 @@ function MyMaps({
                                 <p>{map.name}</p>
                             </div>
                         </button>
+
 
                         <div className="map-actions">
                             <button

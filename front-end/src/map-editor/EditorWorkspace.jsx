@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEditor } from './editorContext'
+import { resolveEditorMapId } from './mapIdentity'
 
 export default function EditorWorkspace() {
   const location = useLocation()
@@ -27,8 +28,7 @@ export default function EditorWorkspace() {
   )
   const { map, openMap } = useEditor()
   const urlId = new URLSearchParams(location.search).get('map')
-  const selectedId = location.state?.map?._id ?? location.state?.map?.id ?? location.state?.map?.number
-  const id = urlId || String(selectedId ?? (map.id === 'demo-world' ? '' : map.id))
+  const id = resolveEditorMapId(location.search, location.state?.map, map)
   const [loaded, setLoaded] = useState(null)
 
   useEffect(() => {

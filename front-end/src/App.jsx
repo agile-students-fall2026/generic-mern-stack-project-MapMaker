@@ -19,6 +19,7 @@ import MapSearch from './MapSearch'
 import api from './api'
 import EditorProvider from './map-editor/EditorProvider'
 import EditorWorkspace from './map-editor/EditorWorkspace'
+import { renameMapInList } from './map-editor/mapIdentity'
 import { StylePage, EditTextPage, SourcesPage } from './map-editor/EditorScreens'
 import { ForgotPassword, ResetPassword } from './PasswordReset'
 import BrandLogo from './BrandLogo'
@@ -322,6 +323,12 @@ function SignedInApp({ onLogout }) {
   }
 
   function renameMap(number, name) {
+    // Editors pass a unique database ID, not an account-local map number.
+    if (typeof number === 'string') {
+      setMaps(existing => renameMapInList(existing, number, name))
+      setSharedMaps(existing => renameMapInList(existing, number, name))
+      return
+    }
     if (!Number.isSafeInteger(number)) return
 
     setMaps((existing) =>

@@ -4,6 +4,7 @@ import MapPreview from './MapPreview'
 import MapImage from './MapImage'
 import { STYLES, IMAGE_STYLES } from './editorData'
 import { useEditor } from './editorContext'
+import { getMapId } from './mapIdentity'
 import api from '../api'
 import './EditorScreens.css'
 import BrandLogo from '../BrandLogo'
@@ -101,7 +102,7 @@ export function EditTextPage({ onRenameMap }) {
       return
     }
     updateMap({ ...draft, title: draft.title.trim(), legendLabels: draft.legendLabels.map((label) => label.trim()) })
-    onRenameMap?.(Number(map.id), draft.title.trim())
+    onRenameMap?.(getMapId(map), draft.title.trim())
     navigate('/Map-Editor')
   }
 
@@ -134,25 +135,26 @@ export function EditTextPage({ onRenameMap }) {
 export function SourcesPage() {
   const navigate = useNavigate()
   const { map } = useEditor()
+  const id = getMapId(map)
   const [result, setResult] = useState({ id: null, source: null, error: '' })
 
   useEffect(() => {
-    if (map.id === 'demo-world') return
+    if (id === 'demo-world') return
     const controller = new AbortController()
-    api('/maps/' + encodeURIComponent(map.id) + '/sources', { signal: controller.signal })
+    api('/maps/' + encodeURIComponent(id) + '/sources', { signal: controller.signal })
       .then((source) => {
-        if (!controller.signal.aborted) setResult({ id: map.id, source, error: '' })
+        if (!controller.signal.aborted) setResult({ id: id, source, error: '' })
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setResult({ id: map.id, source: null, error: error.message })
+        if (!controller.signal.aborted) setResult({ id: id, source: null, error: error.message })
       })
     return () => controller.abort()
-  }, [map.id])
+  }, [id])
 
-  const current = result.id === map.id ? result : null
+  const current = result.id === id ? result : null
   return (
     <EditorPanel title="Sources" map={map}>
-      {map.id === 'demo-world' ? <p>Open a saved map to view its sources.</p>
+      {id === 'demo-world' ? <p>Open a saved map to view its sources.</p>
         : !current ? <p role="status">Loading sources...</p>
           : current.error ? <p role="alert">{current.error}</p>
             : <>

@@ -23,7 +23,7 @@ export const DEFAULT_MAP = {
 }
 
 export function getMapFor(selectedMap) {
-  const id = String(selectedMap.id ?? selectedMap.number ?? selectedMap.name ?? 'demo-world')
+  const id = String(selectedMap._id ?? selectedMap.id ?? selectedMap.number ?? selectedMap.name ?? 'demo-world')
   return {
     ...DEFAULT_MAP,
     ...selectedMap,
@@ -34,4 +34,13 @@ export function getMapFor(selectedMap) {
     selectedCountries: selectedMap.selectedCountries || [],
     legendLabels: selectedMap.legendLabels || [...DEFAULT_MAP.legendLabels],
   }
+}
+
+
+export function replaceSavedMap(maps, saved) {
+  const index = maps.findIndex((map) => saved._id && map._id
+    ? map._id === saved._id
+    : map.id === saved.id && map.ownerId === saved.ownerId)
+  if (index === -1) return maps
+  return maps.map((map, i) => i === index ? saved : map)
 }

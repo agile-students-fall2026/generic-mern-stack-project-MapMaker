@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   BrowserRouter as Router,
   Routes,
@@ -18,6 +18,7 @@ import AiChat from './AiChat'
 import MapSearch from './MapSearch'
 import api from './api'
 import EditorProvider from './map-editor/EditorProvider'
+import { replaceSavedMap } from './map-editor/editorData'
 import EditorWorkspace from './map-editor/EditorWorkspace'
 import { StylePage, EditTextPage, SourcesPage } from './map-editor/EditorScreens'
 import { ForgotPassword, ResetPassword } from './PasswordReset'
@@ -294,6 +295,11 @@ function SignedInApp({ onLogout }) {
   return () => controller.abort()
 }, [])
 
+  const onMapSaved = useCallback((saved) => {
+    setMaps((existing) => replaceSavedMap(existing, saved))
+    setSharedMaps((existing) => replaceSavedMap(existing, saved))
+  }, [])
+
   async function createMap(name) {
     const map = await api('/maps', {
       method: 'POST',
@@ -324,9 +330,10 @@ function SignedInApp({ onLogout }) {
   function renameMap(number, name) {
     if (!Number.isSafeInteger(number)) return
 
+    // Saved maps use their unique id and the successful save response instead.
     setMaps((existing) =>
       existing.map((map) =>
-        map.number === number
+        !map._id && map.number === number
           ? { ...map, name }
           : map
       )
@@ -370,7 +377,7 @@ function SignedInApp({ onLogout }) {
   }
 
   return (
-    <EditorProvider>
+    <EditorProvider onMapSaved={onMapSaved}>
       <MapRoutes
         maps={maps}
         createMap={createMap}

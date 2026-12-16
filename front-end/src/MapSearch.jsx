@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { askCountries, cleanMapQuery, searchMaps } from './map-editor/mapCatalog'
+import { askCountries, cleanMapQuery, isSampleRegion, searchMaps, SAMPLE_REGIONS } from './map-editor/mapCatalog'
 import MapPreview from './map-editor/MapPreview'
 import './MapSearch.css'
 import BackArrow from './BackArrow'
 import BrandLogo from './BrandLogo'
 
-const EXAMPLES = ['North America', 'South America', 'Europe', 'Asia', 'Africa', 'Oceania']
-
 export default function MapSearch({ onChooseMap, onCreateMap }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [params, setParams] = useSearchParams()
-  const query = params.get('q') || ''
+  const query = cleanMapQuery(params.get('q') || '')
   const [input, setInput] = useState(query)
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(true)
@@ -28,6 +26,8 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
       if (controller.signal.aborted) return
       setInput(query)
       setLoading(true)
+      setResults([])
+      setError('')
       return searchMaps(query, controller.signal)
     }).then((data) => {
       if (!data || controller.signal.aborted) return
@@ -47,7 +47,7 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
       if (controller.signal.aborted) return
       setAnswer(null)
       setAnswerMessage('')
-      if (!query || EXAMPLES.includes(query)) return
+      if (!query || isSampleRegion(query)) return
       setAnswerMessage('Asking the AI...')
       return askCountries(query, controller.signal)
     }).then((data) => {
@@ -119,11 +119,11 @@ export default function MapSearch({ onChooseMap, onCreateMap }) {
 
       <h1>Choose a map</h1>
       <form className="map-search-form" onSubmit={search}>
-        <input aria-label="Search maps" value={input} placeholder="Search maps or ask a country question" onChange={(event) => setInput(event.target.value)} />
+        <input aria-label="Search maps" value={input} maxLength={140} placeholder="Search maps or ask a country question" onChange={(event) => setInput(event.target.value)} />
         <button type="submit">Search</button>
       </form>
       <div className="map-search-examples">
-        {EXAMPLES.map((example) => (
+        {SAMPLE_REGIONS.map((example) => (
           <button key={example} onClick={() => {
             setInput(example)
             if (query === example) setRefresh((n) => n + 1)

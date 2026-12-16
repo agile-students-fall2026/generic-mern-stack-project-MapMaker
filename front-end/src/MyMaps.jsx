@@ -53,11 +53,16 @@ function MyMaps({
     async function shareMap(map) {
         const email = window.prompt('Enter collaborator email:')
         if (!email || email.trim() === '') return
+        if (map.collaborators?.includes(email.trim().toLowerCase())) {
+            setError('Already shared with this user.')
+            setMessage('')
+            return
+}
 
         try {
             await onshareMap(map.number, email)
             setError('')
-            setMessage('Collaborator saved for this demo.')
+            setMessage('Map Shared Successfully')
         } catch (err) {
             setError(err.message)
             setMessage('')
@@ -106,11 +111,12 @@ function MyMaps({
                         <button
                             type="button"
                             className="view-collaborators"
+                            title="View collaborators for this map"
                             onClick={() => viewCollaborators(map)}
                         >
-                        👥 Collaborators
+                        {'👥 Collaborators (' + (map.collaborators?.length ?? 0) + ')'}
                         </button>
-                        
+
                         <button
                             type="button"
                             className="map-card"

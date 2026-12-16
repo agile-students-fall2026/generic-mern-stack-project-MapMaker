@@ -31,7 +31,11 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex'), anthropic
   addHomeRoutes(app)
   addChatRoutes(app, countries.features, anthropic)
   addCountryRoutes(app, countries.features, anthropic, persistAnswer)
-  const findMap = (req) => Map.findOne({ id: req.params.id, ownerId: req.user.id })
+  const ownerMapFilter = (req) => ({
+    ...(/^[a-f0-9]{24}$/i.test(req.params.id) ? { _id: req.params.id } : { id: req.params.id }),
+    ownerId: req.user.id
+  })
+  const findMap = (req) => Map.findOne(ownerMapFilter(req))
   const findAccessibleMap = (req) => {
   if (/^[a-f0-9]{24}$/i.test(req.params.id)) {
     return Map.findOne({
@@ -53,6 +57,22 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex'), anthropic
     }
     return highest + 1
   }
+  // One server handles allocation within each account. Different accounts can create concurrently.
+  const creations = new globalThis.Map()
+  async function createNumberedMap(ownerId, data) {
+    const previous = creations.get(ownerId) || Promise.resolve()
+    const creation = previous.catch(() => {}).then(async () => {
+      const number = await nextNumber(ownerId)
+      return Map.create({ ...data, ownerId, number, id: String(number) })
+    })
+    creations.set(ownerId, creation)
+    try {
+      return await creation
+    } finally {
+      if (creations.get(ownerId) === creation) creations.delete(ownerId)
+    }
+  }
+
   app.get('/api/maps', async (req, res) => res.json(await Map.find({ ownerId: req.user.id })))
   
   app.get('/api/maps/shared', async (req, res) => {
@@ -84,9 +104,8 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex'), anthropic
       return res.status(400).json({ error: 'Invalid country selection.' })
     }
     const styleId = styles.includes(req.body?.styleId) ? req.body.styleId : 'atlas'
-    const number = await nextNumber(req.user.id)
-    const map = await Map.create({ number, id: String(number), name, title: name,
-      ownerId: req.user.id, asset: null, selectedCountries: selected, styleId, research })
+    const map = await createNumberedMap(req.user.id, { name, title: name,
+      asset: null, selectedCountries: selected, styleId, research })
     
     res.status(201).json(map)
   })
@@ -113,20 +132,19 @@ export function createApp(jwtSecret = randomBytes(32).toString('hex'), anthropic
   app.post('/api/maps/:id/duplicate', async(req, res) => {
     const original = await findMap(req)
     if (!original) return res.status(404).json({ error: 'Map not found.' })
-    const number = await nextNumber(req.user.id)
-    const name = original.name + ' (copy)'
-    const data=original.toObject()
+    const name = original.name.slice(0, 73) + ' (copy)'
+    const data = original.toObject()
     delete data._id
-    const map = await Map.create({ ...data,number, id: String(number), name, title: name,
-     collaborators: [] })
+    delete data.createdAt
+    delete data.updatedAt
+    const map = await createNumberedMap(req.user.id, {
+      ...data, name, title: name, collaborators: []
+    })
     res.status(201).json(map)
   })
 
   app.delete('/api/maps/:id', async (req, res) => {
-     const map = await Map.findOneAndDelete({
-    id: req.params.id,
-    ownerId: req.user.id
-  })
+    const map = await Map.findOneAndDelete(ownerMapFilter(req))
 
     if (!map) return res.status(404).json({ error: 'Map not found.' })
     res.sendStatus(204)

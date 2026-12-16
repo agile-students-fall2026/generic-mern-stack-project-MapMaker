@@ -16,4 +16,5 @@ COPY --from=build /app/front-end/dist /app/front-end/dist
 # app.js reads the country shapes from the front-end folder
 COPY front-end/src/map-editor/countries-110m.json /app/front-end/src/map-editor/
 EXPOSE 3001
+HEALTHCHECK --interval=10s --timeout=5s --start-period=15s --retries=5 CMD ["node", "healthcheck.js"]
 CMD ["node", "server.js"]

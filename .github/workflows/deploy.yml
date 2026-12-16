@@ -19,5 +19,5 @@ jobs:
           script: |
             set -e
             cd ~/generic-mern-stack-project-MapMaker && git pull
-            docker compose up -d --build
+            docker compose up -d --build --wait --wait-timeout 90
             docker image prune -f

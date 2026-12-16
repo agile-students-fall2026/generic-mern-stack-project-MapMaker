@@ -1,6 +1,10 @@
 # Project Repository
 ## Project Description 
-MapMaker is a website where users can describe a map they want in plain English and instantly generate a clean & editable graphic. Our MVP will accomplish six things which consist of creating an interactive map, creating a robust design/template system, ensuring accuracy through AI research & country matching, allowing for editing & overrides, creating accounts & community maps, and finally exporting/sharing maps as pngs. 
+MapMaker is a website where users can describe a map they want in plain English and instantly generate a clean & editable graphic. Our MVP will accomplish six things which consist of creating an interactive map, creating a robust design/template system, ensuring accuracy through AI research & country matching, allowing for editing & overrides, creating accounts & community maps, and finally exporting/sharing maps as pngs.
+
+## Live Site
+
+http://107.170.70.53/
 
 ## Core Team Members
 [Georgi](https://github.com/gp2479)
@@ -74,3 +78,15 @@ npm run coverage
 ```
 
 Mocha, Chai and c8 are used for testing. Never commit passwords, `.env` files or API keys.
+
+## Deployment
+
+The app runs on a DigitalOcean Droplet. nginx sends traffic to Express on port 3001, which serves the API and the built front end, and pm2 keeps it running. The droplet has its own `back-end/.env` with the variables from `.env.example`.
+
+To update the site after a merge, run this on the droplet:
+
+```sh
+cd ~/generic-mern-stack-project-MapMaker && git pull
+cd front-end && npm install && npm run build
+cd ../back-end && npm install --omit=dev && pm2 restart mapmaker
+```

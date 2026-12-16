@@ -63,11 +63,11 @@ The app needs a MongoDB Atlas database. Add a `MONGODB_URI=` line with the datab
 
 AI country answers use the Claude API. To turn them on, add an `ANTHROPIC_API_KEY=` line with a key to `back-end/.env` and run `npm install` in `back-end`. If without a key, the app still runs, but the search page says that AI answers are turned off. Or you can use `npm test` which uses a fake AI and doesn't need a key.
 
-Users and maps are stored in MongoDB through mongoose and are still there after a restart. The backend refuses to start without `MONGODB_URI` so users cannot accidentally create accounts in temporary storage. Automated tests still run without MongoDB. Chat returns a mock response.
+Users and maps are stored in MongoDB through mongoose and are still there after a restart. The backend refuses to start without `MONGODB_URI` so users cannot accidentally create accounts in temporary storage. Automated tests still run without MongoDB. The chat in the map editor sends your message to Claude, which adds or removes highlighted countries.
 
-Sharing only saves collaborator email addresses on the map in MongoDB; it does not grant another account access yet.
+Sharing saves collaborator email addresses on the map in MongoDB. A user whose email was added sees the map on the Shared Maps page and can open it.
 
-Search shows six editable sample maps from mock JSON in Express, with country boundaries from Natural Earth. The sample maps are examples, not AI-generated or historical research results. The search page also sends the question to `POST /api/countries`, which asks Claude which countries on the map answer it and shows them as an extra map. These answers come from the AI's own knowledge, without sources, and can be wrong. Each question and answer is saved in MongoDB. The previous live Wikimedia map search is preserved on the local `vincent-live-map-search-next-sprint` branch for later work.
+Search shows six built-in template maps, with country boundaries from Natural Earth. The templates are examples, not AI-generated or historical research results. The search page also sends the question to `POST /api/countries`, which asks Claude which countries on the map answer it and shows them as an extra map. These answers come from the AI's own knowledge, without sources, and can be wrong. Each question and answer is saved in MongoDB.
 
 **Run backend tests and coverage:**
 
@@ -81,12 +81,11 @@ Mocha, Chai and c8 are used for testing. Never commit passwords, `.env` files or
 
 ## Deployment
 
-The app runs on a DigitalOcean Droplet. nginx sends traffic to Express on port 3001, which serves the API and the built front end, and pm2 keeps it running. The droplet has its own `back-end/.env` with the variables from `.env.example`.
+The app runs in a Docker container on a DigitalOcean Droplet. nginx sends traffic to the container on port 3001, where Express serves the API and the built front end. The droplet has its own `back-end/.env` with the variables from `.env.example`.
 
-To update the site after a merge, run this on the droplet:
+Merges to `master` deploy automatically. After the CI workflow passes, the Deploy workflow connects to the droplet and rebuilds the container. To do it by hand, run this on the droplet:
 
 ```sh
 cd ~/generic-mern-stack-project-MapMaker && git pull
-cd front-end && npm install && npm run build
-cd ../back-end && npm install --omit=dev && pm2 restart mapmaker
+docker compose up -d --build
 ```

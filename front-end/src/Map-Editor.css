@@ -66,30 +66,26 @@
 .mm-editor-notice { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #ddd; border-radius: 8px; background: #f8faff; padding: 12px; font-size: 14px; overflow-wrap: anywhere; }
 .mm-editor-notice button { border: 0; background: none; font-size: 20px; cursor: pointer; }
 
-.mm-export-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, .4);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  z-index: 1100;
-}
 .mm-export-dialog {
   background: white;
   color: #222;
   padding: 24px;
-  width: 100%;
+  box-sizing: border-box;
+  width: calc(100% - 40px);
   max-width: 430px;
   max-height: 90vh;
+  margin: auto;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  border: 0;
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, .2);
 }
+.mm-export-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mm-export-dialog::backdrop { background: rgba(0, 0, 0, .4); }
 .mm-export-heading { display: flex; justify-content: space-between; align-items: center; }
 .mm-export-heading h2 { margin: 0; font-size: 22px; }
 .mm-export-dialog button, .mm-export-dialog select { padding: 10px 14px; background: white; color: #222; border: 1px solid #ccc; border-radius: 8px; }
